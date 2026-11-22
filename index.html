@@ -54927,6 +54927,9 @@ const SEED_V14_ALPHA9=[
 ];
 SEED_V14_ALPHA9.forEach(a=>addRootGuarded(a[0],a[1],a[2],a[3]||null,a[4]||null));
 
+// 独立した名詞「球」。既存語根の割当順を保つため、既存の追加語の後に登録する。
+addRootGuarded("球","きゅう","noun",null,null);
+
 // BCCWJ統合時に名詞として混入した明白な活用断片だけを、語根割当後に除外する。
 // 「なます」のような実在名詞は残す。既存語根の割当順は変えない。
 const MINED_NOUN_ARTIFACTS=new Set(["ます","ました","にじます","おます"]);
@@ -59462,7 +59465,7 @@ try{
     if (reloadForUpdate) location.reload();
   });
 
-  navigator.serviceWorker.register("./sw.js?v=1.4.0-alpha.10-r2", { scope: "./", updateViaCache: "none" }).then(reg => {
+  navigator.serviceWorker.register("./sw.js?v=1.4.0-alpha.10-r3", { scope: "./", updateViaCache: "none" }).then(reg => {
     registration = reg;
     if (reg.waiting) showUpdate(reg.waiting);
 
