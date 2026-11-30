@@ -323,6 +323,7 @@
 
 </div>
 
+<script src="./sana-numerals.js"></script>
 <script>
 
 "use strict";
@@ -59465,7 +59466,7 @@ try{
     if (reloadForUpdate) location.reload();
   });
 
-  navigator.serviceWorker.register("./sw.js?v=1.4.0-alpha.10-r3", { scope: "./", updateViaCache: "none" }).then(reg => {
+  navigator.serviceWorker.register("./sw.js?v=1.4.0-alpha.10-r4", { scope: "./", updateViaCache: "none" }).then(reg => {
     registration = reg;
     if (reg.waiting) showUpdate(reg.waiting);
 

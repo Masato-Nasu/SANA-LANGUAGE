@@ -1,7 +1,8 @@
-const CACHE_NAME = "sana-language-v1.4.0-alpha.10-r3";
+const CACHE_NAME = "sana-language-v1.4.0-alpha.10-r4";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./sana-numerals.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

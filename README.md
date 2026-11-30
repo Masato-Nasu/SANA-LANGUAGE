@@ -38,7 +38,7 @@ HTTPS で公開すると、対応ブラウザからホーム画面へインス�
 npx wrangler pages deploy . --project-name sana-language
 ```
 
-デプロイ時は、このリポジトリの `index.html`、`manifest.webmanifest`、`sw.js`、`icons/` が同じルート階層にある状態で公開してください。
+デプロイ時は、このリポジトリの `index.html`、`sana-numerals.js`、`manifest.webmanifest`、`sw.js`、`icons/` が同じルート階層にある状態で公開してください。
 
 ## Japanese lexical data / 日本語語彙データについて
 
@@ -95,3 +95,36 @@ SANA does not redistribute the original frequency list, raw frequency values, ra
 - Service Worker を `updateViaCache: "none"` で登録
 - 新しい Service Worker はインストール後すぐ `skipWaiting()`
 - Cloudflare Pages 用 `_headers` で `index.html` と `sw.js` を no-cache/no-store
+
+## 数詞と発音仕様
+
+6SEG alphabet-v3 の数字字形、変換結果、コピー・保存形式は従来どおりです。発音用の文字列は既存の数値表記から別途生成します。以下の読みは、辞書の追加や登録順にかかわらず固定です。
+
+| 数字 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 読み | roze | chiii | ni | nsa | nyo | goi | kuroi | chishia | chihai | kyue |
+
+- 0〜5、7、8は既存語根です。6の `kuroi` と9の `kyue` は「ろく」「きゅう」に既存のモーラ反転と衝突回避を適用した形です。数詞には品詞語尾を付けません。
+- 十・百・千・万はそれぞれ `ju`、`kuhya`、`nseni`、`nma` です。「千」の語根は「せん」に既存の生成規則を適用した `nse2` で、衝突回避接尾の `2` を `ni` と発音して一語の `nseni` にします。これらの新規形は既存の語根と衝突しません。
+- 整数は右から4桁ずつ区切り、上位から読みます。各桁の係数を桁名の前に置き、係数が1なら桁名だけを読みます。一の位は数字自体を読み、値が0の桁や4桁組は飛ばします。整数全体が0の場合は `roze` です。先頭ゼロを含む数字列は表記どおり一桁ずつ読みます。
+- 万より上の4桁組は `[係数] take [十進指数の各桁] take` と読みます。係数1は省略します。両端の `take` が指数の範囲です。たとえば 300,000,002 は `nsa take chihai take ni`、1,000,000,000,003 は `take chiii ni take nsa` です。
+- 負号は `fui`、明示された正号は `iseo`、小数点は `ntea` です。小数部のゼロも一桁ずつ読みます。たとえば −0.050 は `fui roze ntea roze goi roze` です。数量の3桁区切りカンマは発音しません。
+- 日付は `年/月/日` の各数値を `nne`・`kitsu`・`chini` で標示します。和文の `2026年11月30日` と `2026-11-30`、`2026/11/30` に対応し、グレゴリオ暦で実在する日付を受け付けます。
+- 時刻は `ji`・`nbua`・`ubyo` で時・分・秒を標示します。`09:05`、`09:05:00`、`9時5分`、`9時5分0秒` に対応し、時は0〜23、分・秒は0〜59です。年月日・時刻の各欄の先頭ゼロは発音しません。
+- 型番・識別番号は数字部分を常に一桁ずつ読み、文字や区切り記号は出力に残します。たとえば `AB-0012` は `AB- roze roze chiii ni` です。数字だけの識別番号も、呼び出し元が識別番号として指定できます。
+
+### 発音モジュール
+
+ブラウザーでは `<script src="./sana-numerals.js"></script>` で `globalThis.SanaNumerals` が利用でき、Node.jsでは `require("./sana-numerals.js")` で読み込めます。モジュールはDOM・ネットワーク・AIに依存しません。入力には元の表記を文字列で渡してください。たとえば次のように使います。
+
+```js
+SanaNumerals.pronounceNumber("1000");        // "nseni"
+SanaNumerals.pronounceDate("2026-11-30");    // 年、月、日のSANA読み
+SanaNumerals.pronounceTime("09:05");        // "kyue ji goi nbua"
+SanaNumerals.pronounceIdentifier("123");    // "chiii ni nsa"
+SanaNumerals.pronounceText("温度は−0.050度");
+```
+
+`pronounceNumber`、`pronounceDate`、`pronounceTime` は書式・値が範囲外なら `null` を返します。`pronounceText` は文章中で有効な日付、時刻、数量を優先し、残るASCII系の英数字列やハイフン・ピリオド・スラッシュで連結された識別子を一桁読みします。このため日付に似た識別番号などは `pronounceIdentifier` で明示してください。既存SANA語根やリテラルの中の数字を保持しながら独立した数字表記を読む場合は、`pronounceText(text, { sana: true })` を使います。このモードでは、数字の間にある `lit-2c` と `lit-2e` も数量のカンマ・小数点として認識します。全角数字は発音時だけ半角数字と同様に解釈します。数量は任意桁の十進文字列として扱います。
+
+回帰テストは `node --test tests/numerals.test.cjs` で実行できます。
