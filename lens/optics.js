@@ -103,7 +103,7 @@ function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);retu
 
 // Live mode: avoid expensive grid fitting on every video frame.
 function liveMask(canvas){
- const scale=Math.min(1,1400/Math.max(canvas.width,canvas.height)),c=document.createElement("canvas");
+ const scale=Math.min(1,1400/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
  c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));
  const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,c.width,c.height);
  const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);
