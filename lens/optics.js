@@ -126,15 +126,26 @@ function fastAngle(img){
  if(score>bestScore){bestScore=score;bestAngle=angle}
  }return bestAngle
 }
+function selectColumn(img){
+ const {mask,w,h}=img,counts=new Uint32Array(w);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)counts[x]+=mask[y*w+x];
+ const occupied=new Uint8Array(w);for(let x=0;x<w;x++)occupied[x]=counts[x]>=Math.max(2,h*.009)&&counts[x]<h*.48?1:0;
+ const runsX=runs(occupied,Math.max(5,Math.round(w*.025)));
+ const spans=runsX.filter(([l,r])=>r-l>=w*.17);
+ if(spans.length<2)return {img,offset:0,span:w,columns:1};
+ const ranked=spans.map(([l,r])=>({l,r,ink:counts.slice(l,r).reduce((a,b)=>a+b,0)})).sort((a,b)=>b.ink-a.ink);
+ const {l,r}=ranked[0],pad=Math.round(w*.008),left=Math.max(0,l-pad),right=Math.min(w,r+pad);
+ return {img:extract(mask,w,h,left,0,right,h),offset:left,span:right-left,columns:spans.length};
+}
 function liveRead(canvas,engine){
- const raw=liveMask(canvas),angle=fastAngle(raw),img=deskew(raw,angle),{mask,w,h}=img;
+ const raw=liveMask(canvas),angle=fastAngle(raw),aligned=deskew(raw,angle),selected=selectColumn(aligned),img=selected.img,{mask,w,h}=img;
  const bands=paragraphBands(img),lines=[];
  for(const b of bands.slice(0,20)){
  const rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
  const row=extract(mask,w,h,l,top,r,bottom),best=fitSeparated(row,engine,true);
- if(best)lines.push({...best,box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h}});
+ if(best)lines.push({...best,box:{x:(selected.offset+l)/aligned.w,y:top/h,w:(r-l)/aligned.w,h:(bottom-top)/h}});
  }
- return {lines,angle,detected:bands.length}
+ return {lines,angle,detected:bands.length,columns:selected.columns}
 }
 function stableLines(previous,current,isValid){
  const used=new Set(),out=[];
@@ -146,5 +157,5 @@ function stableLines(previous,current,isValid){
  }
  return out.sort((a,b)=>a.box.y-b.box.y);
 }
-root.SanaOptics={liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+root.SanaOptics={selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
