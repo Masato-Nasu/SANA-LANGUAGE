@@ -28,17 +28,17 @@ function fitSeparated(img,engine,quick=false){
  const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}
  const rad=Math.max(1,Math.floor(span*.055));let best=null;
  const fits=quick?[[.95,.82,0],[.88,.82,0],[1.02,.82,0],[.95,.76,0],[.95,.90,0]]:[.88,.95,1.02].flatMap(wf=>[.76,.82,.90].flatMap(yf=>[-.04,0,.04].map(dy=>[wf,yf,dy])));for(const [wf,yf,dy] of fits){
- const sx=width*wf,sy=span*yf,y0=top+(span-sy)/2+dy*span;let raw="",unknown=0,confidence=0,active=0,score=0;
+ const sx=width*wf,sy=span*yf,y0=top+(span-sy)/2+dy*span;let raw="",unknown=0,confidence=0,active=0,score=0;const evidence=[];
  for(let i=0;i<good.length;i++){
  if(i&&centers[i]-centers[i-1]>pitch*1.28)raw+=" ";
- const x0=centers[i]-sx/2;let bits=0;
+ const x0=centers[i]-sx/2;let bits=0;const votes=[];
  for(let j=0;j<6;j++){const p=paths[j];let hits=0;for(let k=0;k<7;k++){const f=.15+.7*k/6;hits+=hit(mask,w,h,x0+(p[0]+(p[2]-p[0])*f)*sx,y0+(p[1]+(p[3]-p[1])*f)*sy,rad)}
- if(hits>=5){bits|=1<<j;active++}confidence+=Math.max(hits,7-hits)/7;score+=hits>=5?hits/7:(7-hits)/7}
- const c=map.get(bits);raw+=c||"?";if(!c)unknown++;
+ votes.push(hits);if(hits>=5){bits|=1<<j;active++}confidence+=Math.max(hits,7-hits)/7;score+=hits>=5?hits/7:(7-hits)/7}
+ evidence.push(votes);const c=map.get(bits);raw+=c||"?";if(!c)unknown++;
  }
  if(active<good.length||unknown/good.length>.2)continue;
  const q=score/(6*good.length),quality=q-unknown/good.length*.25;if(quality<.83)continue;
- if(!best||quality>best.quality)best={sana:raw,unknown,glyphs:good.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated"};
+ if(!best||quality>best.quality)best={sana:raw,unknown,glyphs:good.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated",evidence};
  if(quick&&best&&best.quality>=.97&&!best.unknown)return best;
  }return best;
 }
@@ -157,5 +157,41 @@ function stableLines(previous,current,isValid){
  }
  return out.sort((a,b)=>a.box.y-b.box.y);
 }
-root.SanaOptics={selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+
+function fusionCompatible(a,b){
+ if(!a.box||!b.box||!a.evidence||!b.evidence||a.evidence.length!==b.evidence.length)return false;
+ const A=a.sana,B=b.sana;if(A.length!==B.length||A.length<5)return false;
+ let equal=0,letters=0;for(let i=0;i<A.length;i++){if((A[i]===" ")!==(B[i]===" "))return false;if(A[i]!==" "){letters++;if(A[i]===B[i]&&A[i]!=="?")equal++}}
+ if(equal/Math.max(1,letters)<.72)return false;
+ const x=a.box,y=b.box;
+ return Math.abs(x.x-y.x)<.045&&Math.abs(x.y+x.h/2-y.y-y.h/2)<.025&&Math.abs(x.w-y.w)<.06&&Math.abs(x.h-y.h)<.025;
+}
+function fuseEvidence(frames,engine){
+ const latest=frames.at(-1);if(!latest||frames.length<2)return latest;
+ const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const mask=engine.segMaskOf(ch);if(!map.has(mask))map.set(mask,ch)}
+ let raw="",index=0,unknown=0,changed=0;
+ for(const ch of latest.sana){if(ch===" "){raw+=" ";continue}
+ const votes=frames.map(f=>f.evidence[index]);index++;
+ if(votes.some(v=>!v||v.length!==6)){raw+=ch;if(ch==="?")unknown++;continue}
+ let bits=0;for(let k=0;k<6;k++){
+ // Vote on presence of each stroke, weighting by distance from the decision boundary.
+ let yes=0,no=0;for(const v of votes){if(v[k]>=5)yes+=v[k]-4;else no+=(5-v[k])}
+ if(yes>no||(yes===no&&votes.at(-1)[k]>=5))bits|=1<<k;
+ }
+ const c=map.get(bits)||"?";raw+=c;if(c==="?")unknown++;if(c!==ch)changed++;
+ }
+ return {...latest,sana:raw,unknown,fusedFrames:frames.length,fusedChanges:changed};
+}
+function fuseLiveFrames(tracks,lines,engine){
+ const used=new Set(),next=[],out=[];
+ for(const line of lines){
+ if(!line.evidence||line.quality<.83){out.push(line);continue}
+ let best=-1,delta=Infinity;for(let i=0;i<tracks.length;i++){if(used.has(i))continue;const tr=tracks[i],last=tr.frames.at(-1);if(tr.missed>1||!fusionCompatible(last,line)||!fusionCompatible(tr.frames[0],line))continue;const d=Math.abs(last.box.y-line.box.y)+Math.abs(last.box.x-line.box.x);if(d<delta){best=i;delta=d}}
+ const frames=best<0?[line]:[...tracks[best].frames,line].slice(-5);if(best>=0)used.add(best);
+ next.push({frames,missed:0});out.push(fuseEvidence(frames,engine));
+ }
+ for(let i=0;i<tracks.length;i++)if(!used.has(i)&&tracks[i].missed<1)next.push({...tracks[i],missed:tracks[i].missed+1});
+ return {tracks:next.slice(0,40),lines:out};
+}
+root.SanaOptics={fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
