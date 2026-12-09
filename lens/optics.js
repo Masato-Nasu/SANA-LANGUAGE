@@ -72,5 +72,32 @@ function similarWords(raw,engine,custom=[]){
  const out=[],seen=new Set();for(const w of all){if(seen.has(w)||w.length!==token.length||!/^[a-z0-9-]+$/.test(w))continue;seen.add(w);let d=0,changes=0;for(let i=0;i<w.length;i++){if(w[i]===token[i])continue;changes++;d+=token[i]==="?"?1.6:pop((map.get(w[i])||0)^(map.get(token[i])||0));if(d>6||changes>Math.max(2,Math.floor(token.length*.34)))break}if(d<=6&&changes<=Math.max(2,Math.floor(token.length*.34)))out.push({token:w,distance:d,changes})}
  return out.sort((a,b)=>a.distance-b.distance||a.changes-b.changes||a.token.localeCompare(b.token)).slice(0,6)
 }
-root.SanaOptics={analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+
+// Paragraph mode: one column at a time, keep row order and all rejected rows visible.
+function paragraphBands(img){
+ const {mask,w,h}=img,rows=new Uint8Array(h);
+ for(let y=0;y<h;y++){let ink=0;for(let x=0;x<w;x++)ink+=mask[y*w+x];rows[y]=ink>=Math.max(2,w*.008)?1:0}
+ const bands=runs(rows,2).filter(([a,b])=>b-a>=5&&b-a<=Math.min(140,h*.5));
+ const median=med(bands.map(([a,b])=>b-a));
+ return bands.filter(([a,b])=>b-a>=Math.max(5,median*.45)&&b-a<=median*2.2).map(([top,bottom])=>{
+ let l=w,r=-1;for(let y=top;y<bottom;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){l=Math.min(l,x);r=Math.max(r,x)}
+ return {l,r:r+1,top,bottom}
+ }).filter(b=>b.r-b.l>=(b.bottom-b.top)*2.4)
+}
+function readParagraphMask(original,engine){
+ const angle=chooseAngle(original),img=deskew(original,angle),{mask,w,h}=img,bands=paragraphBands(img),lines=[];
+ for(const b of bands.slice(0,30)){
+ const rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12));
+ const l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
+ const row=extract(mask,w,h,l,top,r,bottom),fast=fitSeparated(row,engine),alternatives=[];
+ if(fast)alternatives.push(linguistic(fast,engine));
+ // Only try the slower uniform-grid engine on rows where individual glyph fit is weak.
+ if(!fast||fast.quality<.94||fast.unknown){const slow=fitLine(row,engine);if(slow)alternatives.push(linguistic(slow,engine))}
+ const best=alternatives.sort((a,b)=>b.quality-a.quality)[0]||null;
+ lines.push({best,alternatives:alternatives.filter((v,i,a)=>!a.slice(0,i).some(u=>u.sana===v.sana)),box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h}});
+ }
+ return {lines,angle,truncated:bands.length>30};
+}
+function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);return readParagraphMask({mask:inkMask(gray,w,h),w,h},engine)}
+root.SanaOptics={analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
