@@ -99,5 +99,39 @@ function readParagraphMask(original,engine){
  return {lines,angle,truncated:bands.length>30};
 }
 function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);return readParagraphMask({mask:inkMask(gray,w,h),w,h},engine)}
-root.SanaOptics={analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+
+// Live mode: avoid expensive grid fitting on every video frame.
+function liveMask(canvas){
+ const scale=Math.min(1,1400/Math.max(canvas.width,canvas.height)),c=document.createElement("canvas");
+ c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));
+ const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,c.width,c.height);
+ const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);
+ // Median of RGB channels attenuates some chromatic screen moire without erasing neutral ink.
+ for(let i=0,j=0;i<gray.length;i++,j+=4){const a=data[j],b=data[j+1],d=data[j+2];gray[i]=a+b+d-Math.min(a,b,d)-Math.max(a,b,d)}
+ const mask=inkMask(gray,w,h);
+ // Ignore dark screen borders and dense photographic areas, not the light paper text.
+ const tile=32;for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){let sum=0,n=0;for(let yy=y;yy<Math.min(h,y+tile);yy+=2)for(let xx=x;xx<Math.min(w,x+tile);xx+=2){sum+=gray[yy*w+xx];n++}if(sum/Math.max(1,n)<105)for(let yy=y;yy<Math.min(h,y+tile);yy++)mask.fill(0,yy*w+x,yy*w+Math.min(w,x+tile))}
+ return {mask,w,h};
+}
+function liveRead(canvas,engine){
+ const raw=liveMask(canvas),angle=chooseAngle(raw),img=deskew(raw,angle),{mask,w,h}=img;
+ const bands=paragraphBands(img),lines=[];
+ for(const b of bands.slice(0,20)){
+ const rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
+ const row=extract(mask,w,h,l,top,r,bottom),best=fitSeparated(row,engine);
+ if(best)lines.push({...best,box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h}});
+ }
+ return {lines,angle,detected:bands.length}
+}
+function stableLines(previous,current,isValid){
+ const used=new Set(),out=[];
+ for(const cur of current){
+ if(cur.quality<.90||cur.unknown||!isValid(cur.sana))continue;
+ const norm=s=>s.trim().replace(/\s+/g," ").toLowerCase();
+ const i=previous.findIndex((p,i)=>!used.has(i)&&p.quality>=.90&&!p.unknown&&norm(p.sana)===norm(cur.sana)&&Math.abs(p.box.y+p.box.h/2-cur.box.y-cur.box.h/2)<.045&&Math.abs(p.box.x-cur.box.x)<.08);
+ if(i>=0){used.add(i);out.push(cur)}
+ }
+ return out.sort((a,b)=>a.box.y-b.box.y);
+}
+root.SanaOptics={liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
