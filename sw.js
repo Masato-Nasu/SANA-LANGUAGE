@@ -1,12 +1,10 @@
-const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r21";
+const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r22";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./lens/",
   "./lens/index.html",
   "./lens/lens.webmanifest",
-  "./lens/optics-v21.js",
-  "./lens/live-worker-v21.js",
   "./sana-numerals.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
