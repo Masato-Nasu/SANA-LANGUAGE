@@ -18,7 +18,7 @@ if(active<n*.85||blank>n*.45||unknown>n*.25)continue;const segScore=sum/(6*n);if
 trials.sort((a,b)=>b.segScore-a.segScore);let best=null;for(const t of trials.slice(0,25)){let covered=0,total=0;const step=Math.max(1,Math.ceil(points.length/1800));for(let j=0;j<points.length;j+=step){const [x,y]=points[j],i=Math.round((x-t.x0-t.xsize/2)/t.pitch);let d=Infinity;if(i>=0&&i<t.n){const gx=t.x0+i*t.pitch;for(let k=0;k<6;k++)if(t.bitsList[i]&(1<<k)){const p=paths[k];d=Math.min(d,dist(x,y,gx+p[0]*t.xsize,t.y+p[1]*t.size,gx+p[2]*t.xsize,t.y+p[3]*t.size))}}if(d<=Math.max(1.25,t.size*.13))covered++;total++}
 const coverage=covered/total,raw=t.raw.replaceAll("\uE111"," nl ").trim();if(!raw||coverage<.60||t.segScore<.79)continue;const quality=.65*coverage+.35*t.segScore;if(!best||quality>best.quality)best={sana:raw,unknown:t.unknown,glyphs:t.n,rows:1,quality,coverage,confidence:t.segScore};}
 return best}
-function fitSeparated(img,engine){
+function fitSeparated(img,engine,quick=false){
  const {mask,w,h}=img,ys=new Uint32Array(h),cols=new Uint8Array(w);let count=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){ys[y]++;cols[x]=1;count++}
  if(count<20)return null;const rows=[...ys].map((n,i)=>({n,i})).filter(v=>v.n>0);const top=rows[0]?.i,bottom=rows.at(-1)?.i;if(top===undefined||bottom-top<5)return null;
@@ -27,7 +27,7 @@ function fitSeparated(img,engine){
  const centers=good.map(([l,r])=>(l+r-1)/2),diffs=centers.slice(1).map((c,i)=>c-centers[i]),pitch=med(diffs.filter(d=>d>width*.7&&d<width*1.65));if(!pitch||pitch<width*.75)return null;
  const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}
  const rad=Math.max(1,Math.floor(span*.055));let best=null;
- for(const wf of [.88,.95,1.02])for(const yf of [.76,.82,.90])for(const dy of [-.04,0,.04]){
+ const fits=quick?[[.95,.82,0],[.88,.82,0],[1.02,.82,0],[.95,.76,0],[.95,.90,0]]:[.88,.95,1.02].flatMap(wf=>[.76,.82,.90].flatMap(yf=>[-.04,0,.04].map(dy=>[wf,yf,dy])));for(const [wf,yf,dy] of fits){
  const sx=width*wf,sy=span*yf,y0=top+(span-sy)/2+dy*span;let raw="",unknown=0,confidence=0,active=0,score=0;
  for(let i=0;i<good.length;i++){
  if(i&&centers[i]-centers[i-1]>pitch*1.28)raw+=" ";
@@ -39,6 +39,7 @@ function fitSeparated(img,engine){
  if(active<good.length||unknown/good.length>.2)continue;
  const q=score/(6*good.length),quality=q-unknown/good.length*.25;if(quality<.83)continue;
  if(!best||quality>best.quality)best={sana:raw,unknown,glyphs:good.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated"};
+ if(quick&&best&&best.quality>=.97&&!best.unknown)return best;
  }return best;
 }
 function deskew(img,angle){if(!angle)return img;const {w,h,mask}=img,a=angle*Math.PI/180,co=Math.cos(a),si=Math.sin(a),nw=Math.ceil(w*Math.abs(co)+h*Math.abs(si))+4,nh=Math.ceil(h*Math.abs(co)+w*Math.abs(si))+4,b=new Uint8Array(nw*nh);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){const dx=x-(w-1)/2,dy=y-(h-1)/2,xx=Math.round(dx*co-dy*si+(nw-1)/2),yy=Math.round(dx*si+dy*co+(nh-1)/2);if(xx>=0&&yy>=0&&xx<nw&&yy<nh)b[yy*nw+xx]=1}return {mask:b,w:nw,h:nh}}
@@ -113,12 +114,24 @@ function liveMask(canvas){
  const tile=32;for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){let sum=0,n=0;for(let yy=y;yy<Math.min(h,y+tile);yy+=2)for(let xx=x;xx<Math.min(w,x+tile);xx+=2){sum+=gray[yy*w+xx];n++}if(sum/Math.max(1,n)<105)for(let yy=y;yy<Math.min(h,y+tile);yy++)mask.fill(0,yy*w+x,yy*w+Math.min(w,x+tile))}
  return {mask,w,h};
 }
+function fastAngle(img){
+ const {w,h,mask}=img,pts=[],stride=Math.max(2,Math.ceil(Math.sqrt(w*h/90000)));
+ for(let y=0;y<h;y+=stride)for(let x=0;x<w;x+=stride)if(mask[y*w+x])pts.push([x,y]);
+ if(pts.length<30)return 0;
+ let bestAngle=0,bestScore=-1;const pad=Math.ceil(w*.16)+4;
+ for(const angle of [0,-2,2,-4,4,-6,6,-8,8]){
+ const sn=Math.sin(angle*Math.PI/180),rows=new Uint32Array(h+2*pad);
+ for(const [x,y] of pts)rows[Math.round(y+x*sn)+pad]++;
+ let score=0;for(const n of rows)score+=n*n;
+ if(score>bestScore){bestScore=score;bestAngle=angle}
+ }return bestAngle
+}
 function liveRead(canvas,engine){
- const raw=liveMask(canvas),angle=chooseAngle(raw),img=deskew(raw,angle),{mask,w,h}=img;
+ const raw=liveMask(canvas),angle=fastAngle(raw),img=deskew(raw,angle),{mask,w,h}=img;
  const bands=paragraphBands(img),lines=[];
  for(const b of bands.slice(0,20)){
  const rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
- const row=extract(mask,w,h,l,top,r,bottom),best=fitSeparated(row,engine);
+ const row=extract(mask,w,h,l,top,r,bottom),best=fitSeparated(row,engine,true);
  if(best)lines.push({...best,box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h}});
  }
  return {lines,angle,detected:bands.length}
