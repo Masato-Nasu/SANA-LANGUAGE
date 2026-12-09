@@ -18,10 +18,33 @@ if(active<n*.85||blank>n*.45||unknown>n*.25)continue;const segScore=sum/(6*n);if
 trials.sort((a,b)=>b.segScore-a.segScore);let best=null;for(const t of trials.slice(0,25)){let covered=0,total=0;const step=Math.max(1,Math.ceil(points.length/1800));for(let j=0;j<points.length;j+=step){const [x,y]=points[j],i=Math.round((x-t.x0-t.xsize/2)/t.pitch);let d=Infinity;if(i>=0&&i<t.n){const gx=t.x0+i*t.pitch;for(let k=0;k<6;k++)if(t.bitsList[i]&(1<<k)){const p=paths[k];d=Math.min(d,dist(x,y,gx+p[0]*t.xsize,t.y+p[1]*t.size,gx+p[2]*t.xsize,t.y+p[3]*t.size))}}if(d<=Math.max(1.25,t.size*.13))covered++;total++}
 const coverage=covered/total,raw=t.raw.replaceAll("\uE111"," nl ").trim();if(!raw||coverage<.60||t.segScore<.79)continue;const quality=.65*coverage+.35*t.segScore;if(!best||quality>best.quality)best={sana:raw,unknown:t.unknown,glyphs:t.n,rows:1,quality,coverage,confidence:t.segScore};}
 return best}
+function fitSeparated(img,engine){
+ const {mask,w,h}=img,ys=new Uint32Array(h),cols=new Uint8Array(w);let count=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){ys[y]++;cols[x]=1;count++}
+ if(count<20)return null;const rows=[...ys].map((n,i)=>({n,i})).filter(v=>v.n>0);const top=rows[0]?.i,bottom=rows.at(-1)?.i;if(top===undefined||bottom-top<5)return null;
+ const span=bottom-top,rawRuns=runs(cols),groups=[];for(const [l,r] of rawRuns){const prev=groups.at(-1);if(prev&&l-prev[1]<=Math.max(1,span*.16)&&Math.min(r-l,prev[1]-prev[0])<span*.23)prev[1]=r;else groups.push([l,r])}
+ const good=groups.filter(([l,r])=>r-l>=span*.30);if(good.length<3||good.length>150)return null;const width=med(good.map(([l,r])=>r-l));if(width<span*.45||width>span*2.1||good.some(([l,r])=>r-l>width*1.65))return null;
+ const centers=good.map(([l,r])=>(l+r-1)/2),diffs=centers.slice(1).map((c,i)=>c-centers[i]),pitch=med(diffs.filter(d=>d>width*.7&&d<width*1.65));if(!pitch||pitch<width*.75)return null;
+ const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}
+ const rad=Math.max(1,Math.floor(span*.055));let best=null;
+ for(const wf of [.88,.95,1.02])for(const yf of [.76,.82,.90])for(const dy of [-.04,0,.04]){
+ const sx=width*wf,sy=span*yf,y0=top+(span-sy)/2+dy*span;let raw="",unknown=0,confidence=0,active=0,score=0;
+ for(let i=0;i<good.length;i++){
+ if(i&&centers[i]-centers[i-1]>pitch*1.28)raw+=" ";
+ const x0=centers[i]-sx/2;let bits=0;
+ for(let j=0;j<6;j++){const p=paths[j];let hits=0;for(let k=0;k<7;k++){const f=.15+.7*k/6;hits+=hit(mask,w,h,x0+(p[0]+(p[2]-p[0])*f)*sx,y0+(p[1]+(p[3]-p[1])*f)*sy,rad)}
+ if(hits>=5){bits|=1<<j;active++}confidence+=Math.max(hits,7-hits)/7;score+=hits>=5?hits/7:(7-hits)/7}
+ const c=map.get(bits);raw+=c||"?";if(!c)unknown++;
+ }
+ if(active<good.length||unknown/good.length>.2)continue;
+ const q=score/(6*good.length),quality=q-unknown/good.length*.25;if(quality<.83)continue;
+ if(!best||quality>best.quality)best={sana:raw,unknown,glyphs:good.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated"};
+ }return best;
+}
 function deskew(img,angle){if(!angle)return img;const {w,h,mask}=img,a=angle*Math.PI/180,co=Math.cos(a),si=Math.sin(a),nw=Math.ceil(w*Math.abs(co)+h*Math.abs(si))+4,nh=Math.ceil(h*Math.abs(co)+w*Math.abs(si))+4,b=new Uint8Array(nw*nh);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){const dx=x-(w-1)/2,dy=y-(h-1)/2,xx=Math.round(dx*co-dy*si+(nw-1)/2),yy=Math.round(dx*si+dy*co+(nh-1)/2);if(xx>=0&&yy>=0&&xx<nw&&yy<nh)b[yy*nw+xx]=1}return {mask:b,w:nw,h:nh}}
 function chooseAngle(img){let best={angle:0,score:-1};for(const angle of [-8,-6,-4,-2,0,2,4,6,8]){const a=angle*Math.PI/180,rows=new Float64Array(img.h+Math.ceil(img.w*.16)*2+4),offset=Math.ceil(img.w*.16)+1;for(let y=0;y<img.h;y++)for(let x=0;x<img.w;x++)if(img.mask[y*img.w+x])rows[Math.round(y+x*Math.sin(a))+offset]++;let score=0;for(const n of rows)score+=n*n;if(score>best.score)best={angle,score}}return best.angle}
 function linguistic(rec,engine){const chunks=engine.reverseTranslate(rec.sana),j=chunks.map(c=>c.j).join("");const meaningful=chunks.some(c=>/[\u3040-\u30ff\u3400-\u9fff]/.test(c.j)&&c.j!==c.s);return {...rec,japanese:j,meaningful}}
-function analyze(canvas,engine,auto=true){const {gray,w,h}=imageData(canvas),mask=inkMask(gray,w,h),boxes=auto?candidates(mask,w,h):[];if(!auto||h<w*.35)boxes.unshift({l:0,r:w,top:0,bottom:h,score:100});const found=[];for(const b of boxes){const pad=Math.max(2,Math.round((b.bottom-b.top)*.30));const l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);const img=extract(mask,w,h,l,top,r,bottom),angle=chooseAngle(img),rec=fitLine(deskew(img,angle),engine);if(rec&&rec.quality>.72){const q=linguistic(rec,engine);found.push({...q,box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h},angle});if(found.length>=12)break}}
+function analyze(canvas,engine,auto=true){const {gray,w,h}=imageData(canvas),mask=inkMask(gray,w,h),boxes=auto?candidates(mask,w,h):[];if(!auto||h<w*.35)boxes.unshift({l:0,r:w,top:0,bottom:h,score:100});const found=[];for(const b of boxes){const pad=Math.max(2,Math.round((b.bottom-b.top)*.30));const l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);const img=extract(mask,w,h,l,top,r,bottom),angle=chooseAngle(img),aligned=deskew(img,angle);for(const rec of [fitSeparated(aligned,engine),fitLine(aligned,engine)]){if(rec&&rec.quality>.72){const q=linguistic(rec,engine);found.push({...q,box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h},angle});}}if(found.length>=18)break}
 return rankReadings(found);}
 
 function rankReadings(found){
@@ -49,5 +72,5 @@ function similarWords(raw,engine,custom=[]){
  const out=[],seen=new Set();for(const w of all){if(seen.has(w)||w.length!==token.length||!/^[a-z0-9-]+$/.test(w))continue;seen.add(w);let d=0,changes=0;for(let i=0;i<w.length;i++){if(w[i]===token[i])continue;changes++;d+=token[i]==="?"?1.6:pop((map.get(w[i])||0)^(map.get(token[i])||0));if(d>6||changes>Math.max(2,Math.floor(token.length*.34)))break}if(d<=6&&changes<=Math.max(2,Math.floor(token.length*.34)))out.push({token:w,distance:d,changes})}
  return out.sort((a,b)=>a.distance-b.distance||a.changes-b.changes||a.token.localeCompare(b.token)).slice(0,6)
 }
-root.SanaOptics={analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings};
+root.SanaOptics={analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
