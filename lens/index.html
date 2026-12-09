@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141916"><title>SANA LENS</title><link rel="manifest" href="./lens.webmanifest"><link rel="icon" href="../icons/favicon-32.png"><style>
 *{box-sizing:border-box}body{margin:0;background:#141916;color:#e6ece3;font:15px system-ui,sans-serif}main{max-width:800px;margin:auto;padding:18px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #48524b;padding:12px 0 20px}h1{font-size:27px;letter-spacing:.19em;margin:0;font-weight:500}small,.muted{color:#a4b2a6;font-size:12px}button,select,input,textarea{font:inherit}button,select,.file{background:#242f28;color:#e6ece3;border:1px solid #58695d;border-radius:6px;padding:12px;min-height:44px}button:disabled{opacity:.45}button.primary{background:#cbe5b6;color:#17251b;border-color:#cbe5b6;font-weight:700}button{cursor:pointer}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}.bar>*{flex:1}.bar label{flex:initial}.viewer{position:relative;background:#090c0a;border:1px solid #48524b;min-height:190px;overflow:hidden;margin:12px 0;display:grid;place-items:center}.viewer video,.viewer canvas{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.viewer video[hidden],.viewer canvas[hidden], [hidden]{display:none!important}.surface{position:relative;width:100%;line-height:0}.guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:90%;height:60%;border:2px solid #cbe5b6;box-shadow:0 0 0 999px #0006;pointer-events:none}.surface{touch-action:none;cursor:crosshair}.overlay{position:absolute;inset:auto 0 0;background:#f1f4e9eb;color:#17251b;max-height:42%;overflow:hidden;padding:12px;white-space:pre-wrap;line-height:1.5;pointer-events:none}.empty{padding:45px 15px;text-align:center;color:#a4b2a6}.panel{border-top:1px solid #48524b;padding:15px 0}h2{font-size:12px;letter-spacing:.12em;color:#a4b2a6;margin:0 0 8px}textarea{width:100%;background:#101612;color:#dce9d7;border:1px solid #48524b;border-radius:4px;padding:10px;min-height:84px;resize:vertical}.output{white-space:pre-wrap;font-size:19px;line-height:1.65;overflow-wrap:anywhere}.status{min-height:40px;font-size:13px;color:#cbe5b6}.error{color:#ffc5a7}.row{display:flex;align-items:center;gap:12px;margin:8px 0}.row input[type=range]{flex:1;accent-color:#cbe5b6}a{color:#cbe5b6}iframe{position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none}details{margin-top:12px}input[type=password],input[type=text]{width:100%;background:#101612;color:#e6ece3;border:1px solid #48524b;padding:10px;margin:5px 0}.file{text-align:center;cursor:pointer}.file input{display:none}footer{border-top:1px solid #48524b;margin-top:16px;padding-top:12px}
 #candidateList,#shapeList,#partialList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#candidateList button,#shapeList button,#partialList button{min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.4;padding:9px}#partialList .candidateLabel{grid-column:1/-1;color:#ffdbac;font-size:12px}#partialList button{border-color:#ab946d}#paragraphList{display:grid;gap:8px;margin:14px 0}.ocrLine{display:grid;gap:6px;border:1px solid #48524b;border-radius:6px;padding:9px}.ocrLine textarea{min-height:48px;font-size:14px}.ocrLine select{width:100%;font-size:13px;min-width:0}.ocrLine .rowLabel{font-size:12px;color:#a4b2a6}main{padding:8px 12px 32px}header{padding:8px 0 10px;border:0}h1{font-size:22px}.viewer{margin:5px 0;border-radius:12px}.primaryToolbar{margin:8px 0}.primaryToolbar button,.primaryToolbar .file{min-width:0;flex:1;padding:10px 6px;font-size:13px}.status{min-height:22px;margin:6px 0}.overlay{font-size:14px;background:#f1f4e9f2;border-top:2px solid #cbe5b6}.panel{padding:12px 0}.output{font-size:18px}.advanced{border-top:1px solid #48524b;padding-top:12px}.advanced>summary{cursor:pointer;color:#b8c8b6;font-size:14px}.liveHint{color:#a4b2a6;font-size:12px;margin:5px 0}.liveActive{background:#cbe5b6;color:#17251b}.historyItem{border-top:1px solid #48524b;padding:10px 0}.historyItem p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.historyItem button{font-size:13px}.historyItem small{display:block}</style></head><body><main>
-<header><div><small>SANA LANGUAGE / OPTICAL READER</small><h1>SANA LENS</h1></div><small>16 / ALPHA</small></header>
+<header><div><small>SANA LANGUAGE / OPTICAL READER</small><h1>SANA LENS</h1></div><small>17 / ALPHA</small></header>
 <div class="bar primaryToolbar"><button id="camera" class="primary">カメラ</button><label class="file">画像<input id="file" type="file" accept="image/*"></label><button id="stop" disabled>停止</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div></div></div>
 <div class="bar primaryToolbar"><button id="live" disabled>自動読取 OFF</button><button id="freeze" disabled>撮影・停止</button><button id="scan" disabled>詳細読取</button></div><div class="liveHint">SANA文字にかざすと、読めた部分から翻訳します。［…］は不明箇所です。</div><div id="status" class="status" role="status" aria-live="polite">正式辞書を読み込み中…</div><section class="panel"><h2>TRANSLATION / 翻訳</h2><div class="bar"><button id="ja" class="primary">日本語</button><button id="en">English</button><button id="copy">翻訳をコピー</button></div><div id="translationNotice" class="muted" hidden></div><div id="result" class="output" lang="ja">—</div><div class="bar"><button id="holdResult" disabled>翻訳を保持・停止</button><button id="openHistory">読取履歴（0）</button></div><details id="historyPanel" hidden><summary>自動保存した翻訳</summary><div id="historyNote" class="muted"></div><div id="historyList"></div><div class="bar"><button id="exportHistory">履歴をTXT保存</button><button id="clearHistory">履歴を消去</button></div></details>
@@ -38,7 +38,7 @@ for(const type of ["pointerup","pointercancel","lostpointercapture"]){$("surface
 function showSource(isVideo){$("overlay").hidden=true;$("empty").hidden=true;$("surface").hidden=false;video.hidden=!isVideo;still.hidden=isVideo;guide();buttons()}
 function endLive(){liveRunning=false;liveEpoch++;closeLiveWorker();if(timer){clearTimeout(timer);timer=null}previousLive=[];liveFrameCount=0;lastFingerprint=null;lastFullCheck=0;$("live").textContent="自動読取 OFF";$("live").classList.remove("liveActive")}
 function clearLiveOutput(){if(!liveReading)return;liveStale=!!japanese;render()}
-function startLive(){if(!stream||!engine||liveRunning)return;clearResults();liveReading=true;liveRunning=true;liveEpoch++;previousLive=[];liveFrameCount=0;lastFingerprint=null;lastFullCheck=0;$("live").textContent="自動読取 ON";$("live").classList.add("liveActive");status("文字にかざしてください。");scheduleLive(60)}
+function startLive(){if(!stream||!engine||liveRunning)return;activeReading=null;clearResults();liveReading=true;liveRunning=true;liveEpoch++;previousLive=[];liveFrameCount=0;lastFingerprint=null;lastFullCheck=0;$("live").textContent="自動読取 ON";$("live").classList.add("liveActive");status("文字にかざしてください。");scheduleLive(60)}
 function scheduleLive(delay=300){const epoch=liveEpoch;timer=setTimeout(()=>{timer=null;if(liveRunning&&epoch===liveEpoch)liveTick(epoch)},delay)}
 function frameFingerprint(img){const c=document.createElement("canvas");c.width=64;c.height=48;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,64,48);const data=ctx.getImageData(0,0,64,48).data;return Uint8Array.from({length:64*48},(_,i)=>(data[i*4]+data[i*4+1]+data[i*4+2])>>4)}
 let liveWorker=null,workerTask=null,workerSeq=0,workerDisabled=false;
@@ -68,9 +68,14 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  previousLive=result.lines;liveFrameCount++;
  const selected=new Set(accepted.map(r=>r.line));const parts=[];let run=[];function flush(){if(run.length){parts.push(quickPreview(run.join(" ")).text);run=[]}}
  for(const line of result.lines){if(selected.has(line))run.push(line.sana);else{flush();if(parts.at(-1)!=="［…］")parts.push("［…］")}}flush();
- if(accepted.length){const raw=accepted.map(r=>r.line.sana).join("\n"),next=parts.join("\n");if(raw!==sana.value||next!==japanese){sana.value=raw;japanese=next;english="";lang="ja";revision++}liveStale=false;rememberReading(raw,next)}else{liveStale=!!japanese}render();
+ if(accepted.length){const raw=accepted.map(r=>r.line.sana).join("\n"),next=parts.join("\n");
+ const same=!!japanese&&readingSimilarity(sana.value,raw)>=.48;
+ const weaker=same&&readingScore(raw,next)<readingScore(sana.value,japanese);
+ if(!weaker){if(raw!==sana.value||next!==japanese){sana.value=raw;japanese=next;english="";lang="ja";revision++}liveStale=false}else{liveStale=true}
+ rememberReading(raw,next);
+ }else{liveStale=!!japanese}render();
  const ms=Math.round(performance.now()-begin);$("meta").textContent="自動読取 / "+accepted.length+"行 / 連続一致 "+stable.length+"行 / "+ms+" ms";
- status(accepted.length?"暫定翻訳 "+accepted.length+"行 · "+ms+" ms":japanese?"前回の翻訳を保持中 · "+ms+" ms":result.detected?"文字を確認中… · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
+ status(liveStale&&japanese?"前回の読取結果を保持中 · "+ms+" ms":accepted.length?"暫定翻訳 "+accepted.length+"行 · "+ms+" ms":japanese?"前回の翻訳を保持中 · "+ms+" ms":result.detected?"文字を確認中… · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
  }catch(e){if(liveRunning&&epoch===liveEpoch){previousLive=[];clearLiveOutput();status("自動読取: "+e.message,true)}}finally{busy=false;buttons();if(liveRunning&&epoch===liveEpoch)scheduleLive(180)}
 }
 function stop(){if(liveRunning)clearLiveOutput();$("zoomRow").hidden=true;endLive();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;if(!hasStill){$("surface").hidden=true;$("empty").hidden=false}buttons()}
@@ -186,21 +191,54 @@ $("en").onclick=async()=>{if(englishBusy||busy)return;endLive();if(!japanese){st
 async function copy(t){if(!t){status("コピーする文章がありません",true);return}try{await navigator.clipboard.writeText(t);status("コピーしました。")}catch(e){status("コピーできませんでした。",true)}}
 $("copySana").onclick=()=>copy(sana.value);$("copy").onclick=()=>{const text=lang==="ja"?japanese:english;const pending=paragraphRows.filter(r=>!r.excluded&&!r.confirmed).length;copy(text&&liveReading?(lang==="ja"?"［自動読取・暫定翻訳］\n":"[Provisional live translation]\n")+text:text&&pending?(lang==="ja"?"［暫定翻訳・未確認 "+pending+"行］\n":"[Provisional translation: "+pending+" unverified lines]\n")+text:text)};
 function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history));historySaved=true}catch(e){historySaved=false}}
-function historyInsert(items,raw,ja,at){if(!raw.trim()||!ja.trim())return items;const found=items.find(e=>e.sana===raw&&e.ja===ja);if(found)return items;return [{sana:raw,ja,at},...items].slice(0,100)}
-function rememberReading(raw,ja){const next=historyInsert(history,raw,ja,Date.now());if(next===history)return;history=next;saveHistory();updateHistory()}
+let activeReading=null;
+function readingSimilarity(a,b){
+ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+ a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;
+ if(Math.min(a.length,b.length)<12)return 0;
+ const grams=s=>{const m=new Set();for(let i=0;i<s.length-2;i++)m.add(s.slice(i,i+3));return m};
+ const x=grams(a),y=grams(b);let common=0;for(const g of x)if(y.has(g))common++;
+ const dice=2*common/(x.size+y.size||1),contain=common/Math.min(x.size,y.size);
+ return Math.max(dice,contain*.88);
+}
+function readingScore(raw,ja){
+ const gaps=(ja.match(/［…］|\[\.\.\.\]/g)||[]).length;
+ const good=(ja.match(/[\u3040-\u30ff\u3400-\u9fff]/g)||[]).length;
+ const noise=(raw.match(/\?/g)||[]).length;
+ return good-gaps*2-noise*.7;
+}
+function historyInsert(items,raw,ja,at,current=null,force=false){
+ if(!raw.trim()||!ja.trim())return {items,current};
+ const exact=items.find(e=>e.sana===raw&&e.ja===ja);
+ if(!force&&current&&at-current.seen<25000&&readingSimilarity(current.raw,raw)>=.48){
+ const old=items.find(e=>e.id===current.id);
+ if(old){
+ const nextCurrent={...current,seen:at,raw};
+ if(readingScore(raw,ja)<=readingScore(old.sana,old.ja))return {items,current:nextCurrent};
+ const replacement={...old,sana:raw,ja,at};
+ return {items:items.map(e=>e===old?replacement:e),current:nextCurrent};
+ }}
+ if(exact)return {items,current:exact.id?{id:exact.id,seen:at,raw}:null};
+ const id=String(at)+"-"+Math.random().toString(36).slice(2,9);
+ return {items:[{id,sana:raw,ja,at},...items].slice(0,100),current:{id,seen:at,raw}};
+}
+function rememberReading(raw,ja,force=false){
+ const next=historyInsert(history,raw,ja,Date.now(),activeReading,force);activeReading=next.current;
+ if(next.items===history)return;history=next.items;saveHistory();updateHistory()
+}
 function updateHistory(){
  $("openHistory").textContent="読取履歴（"+history.length+"）";
- $("historyNote").textContent=historySaved?"この端末に自動保存・最大100件（暫定翻訳）":"端末に保存できません。現在の画面内だけ保持しています。TXT保存してください。";
+ $("historyNote").textContent=historySaved?"この端末に自動保存・同じ文章は良い結果に更新・最大100件（暫定翻訳）":"端末に保存できません。現在の画面内だけ保持しています。TXT保存してください。";
  $("exportHistory").disabled=!history.length;$("clearHistory").disabled=!history.length;
  if(!$("historyPanel").open)return;
  const list=$("historyList");list.replaceChildren();
  for(const item of history){const box=document.createElement("div");box.className="historyItem";const at=document.createElement("small");at.textContent=new Date(item.at).toLocaleString()+" / 暫定翻訳";const body=document.createElement("p");body.textContent=item.ja;const raw=document.createElement("small");raw.textContent=item.sana;const btn=document.createElement("button");btn.textContent="この翻訳をコピー";btn.onclick=()=>copy("［暫定翻訳］\n"+item.ja);box.append(at,body,raw,btn);list.append(box)}
 }
-$("holdResult").onclick=()=>{if(!japanese)return;rememberReading(sana.value,japanese);endLive();status("翻訳を保持しました。コピーまたは履歴から保存できます。")};
+$("holdResult").onclick=()=>{if(!japanese)return;rememberReading(sana.value,japanese,true);endLive();status("翻訳を保持しました。コピーまたは履歴から保存できます。")};
 $("openHistory").onclick=()=>{endLive();const p=$("historyPanel");p.hidden=false;p.open=!p.open;updateHistory()};
 $("historyPanel").ontoggle=updateHistory;
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
-$("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];saveHistory();updateHistory()}};
+$("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r16",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r17",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
