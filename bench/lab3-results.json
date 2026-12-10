@@ -1,0 +1,260 @@
+{
+  "camera1_lab2": [
+    {
+      "engine": "lab-0",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-1",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-2",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-3",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-4",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-5",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "multipass-0",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "multipass-1",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "multipass-2",
+      "errors": 144,
+      "chars": 242,
+      "matched": 6,
+      "rows": 11,
+      "CER": 0.5950413223140496
+    },
+    {
+      "engine": "multipass-3",
+      "errors": 114,
+      "chars": 242,
+      "matched": 7,
+      "rows": 11,
+      "CER": 0.47107438016528924
+    },
+    {
+      "engine": "multipass-4",
+      "errors": 88,
+      "chars": 242,
+      "matched": 8,
+      "rows": 11,
+      "CER": 0.36363636363636365
+    },
+    {
+      "engine": "multipass-5",
+      "errors": 69,
+      "chars": 242,
+      "matched": 9,
+      "rows": 11,
+      "CER": 0.28512396694214875
+    },
+    {
+      "engine": "gated-0",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "gated-1",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "gated-2",
+      "errors": 144,
+      "chars": 242,
+      "matched": 6,
+      "rows": 11,
+      "CER": 0.5950413223140496
+    },
+    {
+      "engine": "gated-3",
+      "errors": 114,
+      "chars": 242,
+      "matched": 7,
+      "rows": 11,
+      "CER": 0.47107438016528924
+    },
+    {
+      "engine": "gated-4",
+      "errors": 88,
+      "chars": 242,
+      "matched": 8,
+      "rows": 11,
+      "CER": 0.36363636363636365
+    },
+    {
+      "engine": "gated-5",
+      "errors": 69,
+      "chars": 242,
+      "matched": 9,
+      "rows": 11,
+      "CER": 0.28512396694214875
+    }
+  ],
+  "camera2_lab2": [
+    {
+      "engine": "lab",
+      "images": 1,
+      "chars": 252,
+      "errors": 252,
+      "wordErrors": 37,
+      "words": 37,
+      "retained": 0,
+      "ms": 551.191361,
+      "CER": 1,
+      "WER": 1,
+      "meanMs": 551.191361
+    },
+    {
+      "engine": "lab2",
+      "images": 1,
+      "chars": 252,
+      "errors": 157,
+      "wordErrors": 30,
+      "words": 37,
+      "retained": 6,
+      "ms": 1324.1671609999999,
+      "CER": 0.623015873015873,
+      "WER": 0.8108108108108109,
+      "meanMs": 1324.1671609999999
+    }
+  ],
+  "synthetic_all": [
+    {
+      "engine": "lab2",
+      "images": 240,
+      "chars": 16385,
+      "errors": 2813,
+      "wordErrors": 339,
+      "words": 2305,
+      "retained": 363,
+      "ms": 43111.603131000025,
+      "CER": 0.17168141592920355,
+      "WER": 0.1470715835140998,
+      "meanMs": 179.6316797125001
+    },
+    {
+      "engine": "lab3",
+      "images": 240,
+      "chars": 16385,
+      "errors": 2779,
+      "wordErrors": 334,
+      "words": 2305,
+      "retained": 364,
+      "ms": 43299.79910399987,
+      "CER": 0.16960634726884347,
+      "WER": 0.14490238611713666,
+      "meanMs": 180.41582959999946
+    }
+  ],
+  "synthetic_final": [
+    {
+      "engine": "lab3-final",
+      "images": 240,
+      "chars": 16385,
+      "errors": 2779,
+      "wordErrors": 334,
+      "words": 2305,
+      "retained": 364,
+      "ms": 44378.41095599999,
+      "CER": 0.16960634726884347,
+      "WER": 0.14490238611713666,
+      "meanMs": 184.91004564999997
+    }
+  ],
+  "synthetic_subset": [
+    {
+      "engine": "lab3",
+      "images": 48,
+      "chars": 2186,
+      "errors": 730,
+      "wordErrors": 53,
+      "words": 257,
+      "retained": 38,
+      "ms": 6541.7004810000035,
+      "CER": 0.33394327538883806,
+      "WER": 0.20622568093385213,
+      "meanMs": 136.28542668750006
+    }
+  ],
+  "body_score": {
+    "camera1_lab2": {
+      "errors": 69,
+      "chars": 242,
+      "matched": 9,
+      "rows": 11
+    },
+    "camera1_lab3": {
+      "errors": 4,
+      "chars": 242,
+      "matched": 11,
+      "rows": 11
+    },
+    "camera2_lab2": {
+      "errors": 165,
+      "chars": 242,
+      "matched": 6,
+      "rows": 11
+    },
+    "camera2_lab3": {
+      "errors": 12,
+      "chars": 242,
+      "matched": 11,
+      "rows": 11
+    }
+  }
+}
