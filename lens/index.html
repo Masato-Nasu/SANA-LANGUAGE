@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>28 / ALPHA</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>29 / ALPHA</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -21,7 +21,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 <nav class="actionDock" aria-label="カメラ操作"><button id="camera" class="primary">カメラ起動</button><button id="holdResult" disabled>保持</button><button id="newReading">次を読む</button><button id="copy" disabled>コピー</button></nav>
 <dialog id="historyDialog" class="sheet" aria-labelledby="historyTitle"><div class="sheetHead"><h2 id="historyTitle">読取履歴</h2><button id="closeHistory">閉じる</button></div><div class="sheetBody"><div id="historyPanel"><div id="historyNote" class="muted"></div><div id="historyList"></div></div></div><div class="sheetFooter"><div class="bar"><button id="exportHistory">TXT保存</button><button id="clearHistory">履歴を消去</button></div></div></dialog>
 <dialog id="settingsDialog" class="sheet" aria-labelledby="settingsTitle"><div class="sheetHead"><h2 id="settingsTitle">設定・詳細読取</h2><button id="closeSettings">閉じる</button></div><div class="sheetBody"><div class="bar primaryToolbar"><label class="file">画像から読む<input id="file" type="file" accept="image/*"></label><button id="live" disabled>自動読取 OFF</button><button id="stop" disabled>停止</button></div>
-<div class="bar primaryToolbar"><button id="freeze" disabled>撮影・詳細読取</button><button id="scan" disabled>詳細読取</button></div><label class="autoRangeLabel"><input id="autoRange" type="checkbox" checked> 読取範囲を自動検出</label><div class="liveHint">文字にかざすだけで読み取ります。図版・罫線を避けてください。</div><details id="advanced" class="advanced"><summary>認識設定・原文の修正</summary><div class="row"><small>枠の横幅</small><input id="cw" type="range" min="8" max="100" value="90"></div><div class="row"><small>枠の高さ</small><input id="ch" type="range" min="5" max="100" value="60"></div><details><summary>読取枠の位置調整</summary><div class="row"><small>左右</small><input id="cx" type="range" min="0" max="100" value="50"></div><div class="row"><small>上下</small><input id="cy" type="range" min="0" max="100" value="50"></div></details>
+<div class="bar primaryToolbar"><button id="freeze" disabled>撮影・詳細読取</button><button id="scan" disabled>詳細読取</button></div><label class="autoRangeLabel"><input id="autoRange" type="checkbox" checked> 読取範囲を自動検出</label><div class="liveHint">文字にかざすだけで読み取ります。図版・罫線を避けてください。</div><details id="advanced" class="advanced"><summary>認識設定・原文の修正</summary><details><summary>認識精度の計測</summary><p id="ocrStats" class="muted" aria-live="off">カメラで読み取ると計測結果を表示します。</p><p class="muted">推定文字数は画像の線形状からの概算。OCR判定文字数・辞書一致率は実際の正答率ではありません。</p></details><div class="row"><small>枠の横幅</small><input id="cw" type="range" min="8" max="100" value="90"></div><div class="row"><small>枠の高さ</small><input id="ch" type="range" min="5" max="100" value="60"></div><details><summary>読取枠の位置調整</summary><div class="row"><small>左右</small><input id="cx" type="range" min="0" max="100" value="50"></div><div class="row"><small>上下</small><input id="cy" type="range" min="0" max="100" value="50"></div></details>
 <div class="bar"><button id="rotate" disabled>画像を90°回転</button></div>
 <div class="row"><label for="readMode">読取モード</label><select id="readMode"><option value="line">1行・表題</option><option value="paragraph" selected>複数行・ページ全体</option></select></div><div id="paragraphHint" class="muted">段組みを自動検出し、左段から右段の順に読み取ります。文字が小さい場合は近づけてください。</div><div class="row"><label><input id="auto" type="checkbox" checked> 文字列を自動検出（実写用）</label></div><div class="muted">枠を指で移動・2本指で拡縮できます。表紙や本文の文字に近づけてください。</div><div class="row" id="zoomRow" hidden><small>カメラズーム</small><input id="zoom" type="range" min="1" max="4" step="0.1" value="1"></div><div class="bar"><button id="focus" disabled>文字に合わせて枠を縮小</button></div><details id="diagnostic"><summary>認識に使用した画像（確認・保存）</summary><p class="muted">最後に読み取った範囲そのものです。端末内にのみ保持され、外部へ送信されません。</p><canvas id="scanPreview" hidden style="width:100%;height:auto;background:#fff"></canvas><div class="bar"><button id="saveCrop" disabled>読取画像をPNG保存</button></div><div id="scanSize" class="muted"></div></details><div id="paragraphList" hidden></div><div id="candidateList" class="bar" hidden></div><div id="shapeList" class="bar" hidden></div><div id="partialList" class="bar" hidden></div><details><summary>補助辞書（百科事典の語彙）</summary><p class="muted">正式辞書にない語を任意で登録できます。表題の公開表記を補助語彙として登録済みです。ページ画像やページ番号は参照しません。</p><textarea id="glossary" spellcheck="false" aria-label="補助辞書">ntejikahyaro=百科事典</textarea><small>1行に SANA語=日本語。画像認識候補の照合にだけ使います。</small></details><div class="row"><label><input id="correction" type="checkbox"> 辞書補正・欠落補完（候補）</label><label><input id="showOverlay" type="checkbox" checked> 画像上に翻訳</label></div>
 <div class="bar"><button id="selftest" disabled>認識エンジンの自己テスト</button></div>
@@ -37,17 +37,17 @@ const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function runs(a,gap=1){const out=[];let s=-1,p=-1;for(let i=0;i<a.length;i++)if(a[i]){if(s<0||i-p>gap){if(s>=0)out.push([s,p+1]);s=i}p=i}if(s>=0)out.push([s,p+1]);return out}
 function imageData(canvas){const scale=Math.min(1,1700/Math.max(canvas.width,canvas.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));const ctx=c.getContext("2d",{willReadFrequently:true});ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,0,0,c.width,c.height);const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(data[j]*77+data[j+1]*150+data[j+2]*29)>>8;return {gray,w,h}}
-function inkMask(gray,w,h){const stride=w+1,ii=new Float64Array(stride*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=gray[y*w+x];ii[(y+1)*stride+x+1]=s+ii[y*stride+x+1]}}const mask=new Uint8Array(w*h),r=Math.max(8,Math.min(30,Math.round(w/65)));for(let y=0;y<h;y++){const a=Math.max(0,y-r),b=Math.min(h,y+r+1);for(let x=0;x<w;x++){const l=Math.max(0,x-r),q=Math.min(w,x+r+1),avg=(ii[b*stride+q]-ii[a*stride+q]-ii[b*stride+l]+ii[a*stride+l])/((b-a)*(q-l));mask[y*w+x]=gray[y*w+x]<avg-22&&gray[y*w+x]<205?1:0}}return mask}
+function inkMask(gray,w,h,contrast=22,ceiling=205){const stride=w+1,ii=new Float64Array(stride*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=gray[y*w+x];ii[(y+1)*stride+x+1]=s+ii[y*stride+x+1]}}const mask=new Uint8Array(w*h),r=Math.max(8,Math.min(30,Math.round(w/65)));for(let y=0;y<h;y++){const a=Math.max(0,y-r),b=Math.min(h,y+r+1);for(let x=0;x<w;x++){const l=Math.max(0,x-r),q=Math.min(w,x+r+1),avg=(ii[b*stride+q]-ii[a*stride+q]-ii[b*stride+l]+ii[a*stride+l])/((b-a)*(q-l));mask[y*w+x]=gray[y*w+x]<avg-contrast&&gray[y*w+x]<ceiling?1:0}}return mask}
 function extract(mask,w,h,x0,y0,x1,y1){const width=x1-x0,height=y1-y0,buf=new Uint8Array(width*height);for(let y=0;y<height;y++)buf.set(mask.subarray((y+y0)*w+x0,(y+y0)*w+x1),y*width);return {mask:buf,w:width,h:height}}
 function candidates(mask,w,h){const out=[];const seen=new Set();for(const frac of [1,.85,.65,.38,.22]){const span=Math.min(w,Math.max(24,Math.round(w*frac))),step=Math.max(1,Math.floor(span*.42));for(let left=0;;left+=step){left=Math.min(left,w-span);const right=left+span,rows=new Uint8Array(h);for(let y=0;y<h;y++){let n=0;for(let x=left;x<right;x++)n+=mask[y*w+x];rows[y]=n>=Math.max(2,span*.004)?1:0}for(const [top,bottom] of runs(rows,2)){const rh=bottom-top;if(rh<5||rh>Math.min(130,h*.55))continue;const cols=new Uint8Array(span);for(let x=left;x<right;x++){for(let y=top;y<bottom;y++)if(mask[y*w+x]){cols[x-left]=1;break}}for(const [a,b] of runs(cols,Math.max(3,Math.round(rh*1.6)))){let l=left+a,r=left+b;if(r-l<rh*2.4)continue;let n=0;for(let y=top;y<bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];const density=n/((r-l)*rh);if(density<.035||density>.43)continue;const key=[l,top,r,bottom].map(v=>Math.round(v/4)).join(",");if(seen.has(key))continue;seen.add(key);const score=Math.min(32,(r-l)/rh)*Math.min(1,density/.09)*Math.min(1,.25/density)*Math.min(1,rh/14);out.push({l,r,top,bottom,score})}}if(right>=w)break}}return out.sort((a,b)=>b.score-a.score).filter((v,i,a)=>!a.slice(0,i).some(u=>Math.abs(u.top-v.top)<4&&Math.abs(u.bottom-v.bottom)<4&&Math.abs(u.l-v.l)<12&&Math.abs(u.r-v.r)<12)).slice(0,16)}
 const paths=[[.176,0,.824,0],[0,0,.47,.47],[1,0,.53,.47],[0,1,.47,.53],[1,1,.53,.53],[.176,1,.824,1]];
 function hit(mask,w,h,x,y,r){const xx=Math.round(x),yy=Math.round(y);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const a=xx+dx,b=yy+dy;if(a>=0&&a<w&&b>=0&&b<h&&mask[b*w+a])return 1}return 0}
 function dist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-x1-t*dx,py-y1-t*dy)}
-function fitLine(img,engine){const {mask,w,h}=img;let minX=w,maxX=-1,minY=h,maxY=-1;const points=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);points.push([x,y])}if(maxY-minY<4||points.length<15)return null;
+function fitLine(img,engine,quick=false){const {mask,w,h}=img;let minX=w,maxX=-1,minY=h,maxY=-1;const points=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);points.push([x,y])}if(maxY-minY<4||points.length<15)return null;
 const height=maxY-minY;const letters="abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|";const map=new Map();for(const ch of letters){const bit=engine.segMaskOf(ch);if(!map.has(bit))map.set(bit,ch)}map.set(0," ");map.set(1," ");map.set(5,"\uE111");
-const trials=[];const pr=Math.max(0,Math.floor(height*.055));for(const k of [.86,.96,1.06]){const size=height*k;if(size<4)continue;const y=minY+(height-size)/2;for(const aspect of [0.85,1,1.15,1.30,1.50]){const xsize=size*aspect;for(let pf=1.26;pf<=1.58;pf+=.045){const pitch=xsize*pf;for(const offset of [-.20,-.10,0,.10,.20]){const x0=minX+offset*xsize,n=Math.round((maxX-x0-xsize)/pitch)+1;if(n<3||n>160)continue;let sum=0,unknown=0,raw="",bitsList=[],active=0,blank=0;for(let i=0;i<n;i++){const x=x0+i*pitch;let bits=0;for(let j=0;j<6;j++){const p=paths[j];let s=0;for(let t=1;t<=5;t++){const f=t/6;s+=hit(mask,w,h,x+(p[0]+(p[2]-p[0])*f)*xsize,y+(p[1]+(p[3]-p[1])*f)*size,pr)}if(s>=3){bits|=1<<j;sum+=s/5;active++}else sum+=(5-s)/5}bitsList.push(bits);if(!bits)blank++;const ch=map.get(bits);raw+=ch||"?";if(ch===undefined)unknown++}
+const trials=[];const pr=Math.max(0,Math.floor(height*.055));for(const k of (quick?[.96,1.06]:[.86,.96,1.06])){const size=height*k;if(size<4)continue;const y=minY+(height-size)/2;for(const aspect of (quick?[.85,1.15,1.50]:[.85,1,1.15,1.30,1.50])){const xsize=size*aspect;for(let pf=1.26;pf<=1.58;pf+=quick?.12:.045){const pitch=xsize*pf;for(const offset of (quick?[-.12,0,.12]:[-.20,-.10,0,.10,.20])){const x0=minX+offset*xsize,n=Math.round((maxX-x0-xsize)/pitch)+1;if(n<3||n>160)continue;let sum=0,unknown=0,raw="",bitsList=[],active=0,blank=0;for(let i=0;i<n;i++){const x=x0+i*pitch;let bits=0;for(let j=0;j<6;j++){const p=paths[j];let s=0;for(let t=1;t<=5;t++){const f=t/6;s+=hit(mask,w,h,x+(p[0]+(p[2]-p[0])*f)*xsize,y+(p[1]+(p[3]-p[1])*f)*size,pr)}if(s>=3){bits|=1<<j;sum+=s/5;active++}else sum+=(5-s)/5}bitsList.push(bits);if(!bits)blank++;const ch=map.get(bits);raw+=ch||"?";if(ch===undefined)unknown++}
 if(active<n*.85||blank>n*.45||unknown>n*.25)continue;const segScore=sum/(6*n);if(segScore<.77)continue;trials.push({raw,bitsList,x0,y,pitch,size,xsize,n,segScore,unknown,active})}}}}
-trials.sort((a,b)=>b.segScore-a.segScore);let best=null;for(const t of trials.slice(0,25)){let covered=0,total=0;const step=Math.max(1,Math.ceil(points.length/1800));for(let j=0;j<points.length;j+=step){const [x,y]=points[j],i=Math.round((x-t.x0-t.xsize/2)/t.pitch);let d=Infinity;if(i>=0&&i<t.n){const gx=t.x0+i*t.pitch;for(let k=0;k<6;k++)if(t.bitsList[i]&(1<<k)){const p=paths[k];d=Math.min(d,dist(x,y,gx+p[0]*t.xsize,t.y+p[1]*t.size,gx+p[2]*t.xsize,t.y+p[3]*t.size))}}if(d<=Math.max(1.25,t.size*.13))covered++;total++}
+trials.sort((a,b)=>b.segScore-a.segScore);let best=null;for(const t of trials.slice(0,quick?8:25)){let covered=0,total=0;const step=Math.max(1,Math.ceil(points.length/1800));for(let j=0;j<points.length;j+=step){const [x,y]=points[j],i=Math.round((x-t.x0-t.xsize/2)/t.pitch);let d=Infinity;if(i>=0&&i<t.n){const gx=t.x0+i*t.pitch;for(let k=0;k<6;k++)if(t.bitsList[i]&(1<<k)){const p=paths[k];d=Math.min(d,dist(x,y,gx+p[0]*t.xsize,t.y+p[1]*t.size,gx+p[2]*t.xsize,t.y+p[3]*t.size))}}if(d<=Math.max(1.25,t.size*.13))covered++;total++}
 const coverage=covered/total,raw=t.raw.replaceAll("\uE111"," nl ").trim();if(!raw||coverage<.60||t.segScore<.79)continue;const quality=.65*coverage+.35*t.segScore;if(!best||quality>best.quality)best={sana:raw,unknown:t.unknown,glyphs:t.n,rows:1,quality,coverage,confidence:t.segScore};}
 return best}
 function fitSeparated(img,engine,quick=false){
@@ -68,7 +68,7 @@ function fitSeparated(img,engine,quick=false){
  votes.push(hits);if(hits>=5){bits|=1<<j;active++}confidence+=Math.max(hits,7-hits)/7;score+=hits>=5?hits/7:(7-hits)/7}
  evidence.push(votes);const c=map.get(bits);raw+=c||"?";if(!c)unknown++;
  }
- if(active<good.length||unknown/good.length>.2)continue;
+ if(active<good.length||unknown/good.length>.40)continue;
  const q=score/(6*good.length),quality=q-unknown/good.length*.25;if(quality<.83)continue;
  if(!best||quality>best.quality)best={sana:raw,unknown,glyphs:good.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated",evidence};
  if(quick&&best&&best.quality>=.97&&!best.unknown)return best;
@@ -181,14 +181,14 @@ function readParagraphMask(original,engine){
 function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);return readParagraphMask({mask:inkMask(gray,w,h),w,h},engine)}
 
 // Live mode: avoid expensive grid fitting on every video frame.
-function liveMask(canvas){
+function liveMask(canvas,phase=0){
  const scale=Math.min(1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
  c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));
  const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,c.width,c.height);
  const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);
  // Median of RGB channels attenuates some chromatic screen moire without erasing neutral ink.
  for(let i=0,j=0;i<gray.length;i++,j+=4){const a=data[j],b=data[j+1],d=data[j+2];gray[i]=a+b+d-Math.min(a,b,d)-Math.max(a,b,d)}
- const mask=inkMask(gray,w,h);
+ const mask=phase%2?inkMask(gray,w,h,13,225):inkMask(gray,w,h);
  // Ignore dark screen borders and dense photographic areas, not the light paper text.
  const tile=32;for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){let sum=0,n=0;for(let yy=y;yy<Math.min(h,y+tile);yy+=2)for(let xx=x;xx<Math.min(w,x+tile);xx+=2){sum+=gray[yy*w+xx];n++}if(sum/Math.max(1,n)<105)for(let yy=y;yy<Math.min(h,y+tile);yy++)mask.fill(0,yy*w+x,yy*w+Math.min(w,x+tile))}
  return {mask,w,h};
@@ -226,16 +226,52 @@ function cameraBox(box,angle,w,h,aw,ah){
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),l=clamp(Math.min(...xs),0,1),r=clamp(Math.max(...xs),0,1),t=clamp(Math.min(...ys),0,1),b=clamp(Math.max(...ys),0,1);
  return {x:l,y:t,w:r-l,h:b-t}
 }
-function liveRead(canvas,engine){
- const raw=liveMask(canvas),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48),lines=[];
+// Projection-based estimate only; not a ground-truth character count.
+function estimateGlyphs(row){
+ const {mask,w,h}=row,cols=new Uint8Array(w);let top=h,bottom=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
+ if(bottom<top)return 0;
+ const span=Math.max(4,bottom-top+1),groups=[];
+ for(const [l,r] of runs(cols)){
+  const prev=groups.at(-1);
+  if(prev&&l-prev[1]<=Math.max(1,span*.16)&&Math.min(r-l,prev[1]-prev[0])<span*.23)prev[1]=r;else groups.push([l,r])
+ }
+ const widths=groups.map(([l,r])=>r-l),typical=med(widths.filter(v=>v>=span*.3&&v<=span*2))||span;
+ return groups.reduce((n,[l,r])=>n+(r-l<span*.18?0:Math.max(1,Math.round((r-l)/Math.max(1,typical)))),0)
+}
+function opticalMerit(rec){
+ if(!rec)return -Infinity;
+ const glyphs=Math.max(1,rec.glyphs||rec.sana.replace(/\s/g,"").length);
+ return rec.quality-((rec.unknown||0)/glyphs)*.18;
+}
+function liveRead(canvas,engine,phase=0){
+ const raw=liveMask(canvas,phase),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48),lines=[],pending=[];
+ let estimatedGlyphs=0;
  for(const {region,band:b} of layout.rows){
  const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
- const row=extract(mask,w,h,l,top,r,bottom);let best=fitSeparated(row,engine,true);
- // Whole-page mode keeps the live path bounded; slow refinement remains available in detailed scan.
- if(layout.columns===1&&best&&best.quality<.91&&rh>=8){const refined=fitSeparated(row,engine,false);if(refined&&refined.quality>best.quality)best=refined}
- if(best){const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};lines.push({...best,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})}
+ const row=extract(mask,w,h,l,top,r,bottom),estimate=estimateGlyphs(row);
+ estimatedGlyphs+=estimate;
+ const best=fitSeparated(row,engine,true),box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
+ pending.push({row,rh,best,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
  }
- return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated}
+ // Limit expensive grid recovery to a rotating subset of weak lines.
+ const weak=pending.filter(p=>!p.best||p.best.quality<.91||p.best.unknown||p.best.glyphs<p.estimate*.75);
+ const start=weak.length?(phase*6)%weak.length:0;
+ for(let i=0;i<Math.min(6,weak.length);i++){
+  const p=weak[(start+i)%weak.length];
+  if(p.rh<5||p.row.w>1600)continue;
+  const alt=fitLine(p.row,engine,true);
+  if(alt&&alt.quality>=.85&&opticalMerit(alt)>opticalMerit(p.best)+.015)p.best=alt;
+ }
+ let recognizedGlyphs=0,unknownGlyphs=0,estimatedProcessed=0;
+ for(const p of pending){
+  estimatedProcessed+=p.estimate;
+  if(!p.best)continue;
+  const glyphs=p.best.glyphs||p.best.sana.replace(/\s/g,"").length,unknown=p.best.unknown||0;
+  recognizedGlyphs+=Math.max(0,glyphs-unknown);unknownGlyphs+=unknown;
+  lines.push({...p.best,column:p.column,box:p.box,cameraBox:p.cameraBox});
+ }
+ return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated,diagnostics:{processed:pending.length,estimatedGlyphs:estimatedProcessed,recognizedGlyphs,unknownGlyphs,ocrLines:lines.length,weakLines:weak.length,threshold:phase%2?"low-contrast":"standard"}}
 }
 function stableLines(previous,current,isValid){
  const used=new Set(),out=[];
@@ -283,11 +319,11 @@ function fuseLiveFrames(tracks,lines,engine){
  for(let i=0;i<tracks.length;i++)if(!used.has(i)&&tracks[i].missed<1)next.push({...tracks[i],missed:tracks[i].missed+1});
  return {tracks:next.slice(0,60),lines:out};
 }
-root.SanaOptics={version:26,pageLayout,pageBands,cameraBox,fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+root.SanaOptics={version:29,estimateGlyphs,opticalMerit,pageLayout,pageBands,cameraBox,fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
 
 </script><script type="text/plain" id="embeddedWorker">
-self.onmessage=e=>{const {id,bitmap,masks}=e.data;try{const result=globalThis.SanaOptics.liveRead(bitmap,{segMaskOf:c=>masks[c]||0});self.postMessage({id,result})}catch(error){self.postMessage({id,error:String(error.message||error)})}finally{bitmap?.close?.()}};
+self.onmessage=e=>{const {id,bitmap,masks,phase}=e.data;try{const result=globalThis.SanaOptics.liveRead(bitmap,{segMaskOf:c=>masks[c]||0},phase);self.postMessage({id,result})}catch(error){self.postMessage({id,error:String(error.message||error)})}finally{bitmap?.close?.()}};
 </script><script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -346,19 +382,19 @@ function scheduleLive(delay=300){const epoch=liveEpoch;timer=setTimeout(()=>{tim
 function frameFingerprint(img){const c=document.createElement("canvas");c.width=64;c.height=48;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,64,48);const data=ctx.getImageData(0,0,64,48).data;return Uint8Array.from({length:64*48},(_,i)=>(data[i*4]+data[i*4+1]+data[i*4+2])>>4)}
 let liveWorker=null,workerTask=null,workerSeq=0,workerDisabled=false;
 function closeLiveWorker(){if(liveWorker){liveWorker.terminate();liveWorker=null}if(workerTask){clearTimeout(workerTask.timeout);workerTask.reject(Error("読取中断"));workerTask=null}}
-async function workerRead(img){
- if(workerDisabled||typeof Worker!=="function"||typeof OffscreenCanvas!=="function"||typeof createImageBitmap!=="function")return SanaOptics.liveRead(img,engine);
+async function workerRead(img,phase=0){
+ if(workerDisabled||typeof Worker!=="function"||typeof OffscreenCanvas!=="function"||typeof createImageBitmap!=="function")return SanaOptics.liveRead(img,engine,phase);
  try{
  if(!liveWorker){const url=URL.createObjectURL(new Blob([$("embeddedOptics").textContent,"\n",$("embeddedWorker").textContent],{type:"text/javascript"}));try{liveWorker=new Worker(url)}finally{URL.revokeObjectURL(url)}liveWorker.onmessage=e=>{if(workerTask&&e.data.id===workerTask.id){const t=workerTask;workerTask=null;clearTimeout(t.timeout);e.data.error?t.reject(Error(e.data.error)):t.resolve(e.data.result)}};liveWorker.onerror=()=>{workerDisabled=true;closeLiveWorker()}}
  const bitmap=await createImageBitmap(img);const masks={};for(const c of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|")masks[c]=engine.segMaskOf(c);
  if(!liveWorker){bitmap.close();throw Error("worker stopped")}
- return await new Promise((resolve,reject)=>{const id=++workerSeq;const timeout=setTimeout(()=>{workerDisabled=true;closeLiveWorker()},4500);workerTask={id,resolve,reject,timeout};liveWorker.postMessage({id,bitmap,masks},[bitmap])});
- }catch(e){if(!liveRunning)throw e;workerDisabled=true;closeLiveWorker();return SanaOptics.liveRead(img,engine)}
+ return await new Promise((resolve,reject)=>{const id=++workerSeq;const timeout=setTimeout(()=>{workerDisabled=true;closeLiveWorker()},4500);workerTask={id,resolve,reject,timeout};liveWorker.postMessage({id,bitmap,masks,phase},[bitmap])});
+ }catch(e){if(!liveRunning)throw e;workerDisabled=true;closeLiveWorker();return SanaOptics.liveRead(img,engine,phase)}
 }
 function quickPreview(text){const chunks=translateChunks(text);let known=0,total=0;const parts=[];for(const c of chunks){const s=String(c.s??""),j=String(c.j??"");if(/[a-z?]/i.test(s)){total+=s.length;if(!unresolvedChunk(c)&&/[\u3040-\u30ff\u3400-\u9fff]/.test(j))known+=s.length}
  const value=unresolvedChunk(c)?"［…］":j.replace(/[a-z][a-z0-9?/-]{2,}/gi,"［…］");
  if(value==="［…］"&&parts.at(-1)==="［…］")continue;parts.push(value)
- }return {text:parts.join(""),ratio:known/Math.max(1,total),known}}
+ }return {text:parts.join(""),ratio:known/Math.max(1,total),known,total}}
 // Accumulate only spatially compatible rows within a visually stable page.
 // The anchor stays fixed: gradual movement cannot silently join unrelated pages.
 function pageDistance(a,b){
@@ -415,16 +451,16 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  const img=crop($("autoRange").checked);lastCrop=img;
  const sig=frameFingerprint(img),now=performance.now();if(lastFingerprint&&japanese&&!liveStale&&liveFrameCount>=2&&now-lastFullCheck<1200&&sig.every((v,i)=>v===lastFingerprint[i]))return;
  lastFingerprint=sig;lastFullCheck=now;
- const g=img.cameraGeometry,old=positionGeometry;if(old&&["left","top","width","height"].some(k=>Math.abs(g[k]-old[k])>.035)){resetFusion();previousLive=[]}const generation=fusionGeneration;const result=await workerRead(img);if(!liveRunning||epoch!==liveEpoch||pointers.size||generation!==fusionGeneration)return;
+ const g=img.cameraGeometry,old=positionGeometry;if(old&&["left","top","width","height"].some(k=>Math.abs(g[k]-old[k])>.035)){resetFusion();previousLive=[]}const generation=fusionGeneration;const result=await workerRead(img,liveFrameCount);if(!liveRunning||epoch!==liveEpoch||pointers.size||generation!==fusionGeneration)return;
  if(!compatiblePage(pageAnchor,sig,pageGeometry,g)){
  fusionTracks=[];previousLive=[];positionedLines=[];positionGeometry=null;liveStale=!!japanese;render();
  status("翻訳を自動保持中 · 同じ紙面に戻すか「次を読む」");return
  }
- const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===26;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=fused.lines}else{fusionTracks=[];result.lines=original;}
+ const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===29;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=fused.lines}else{fusionTracks=[];result.lines=original;}
  // Current-frame overlays only; accumulate verified portions separately.
  const integrated=result.lines.filter(l=>(l.fusedFrames||1)>1).length;
  const readings=result.lines.map(line=>({line,...quickPreview(line.sana)}));
- const accepted=readings.filter(r=>r.line.quality>=.84&&r.known>=3&&r.ratio>=.35&&r.line.cameraBox);
+ const accepted=readings.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
  positionedLines=accepted.filter(r=>r.text);positionGeometry=img.cameraGeometry;
  previousLive=result.lines;liveFrameCount++;
  if(accepted.length){
@@ -436,9 +472,10 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  }else{liveStale=!!japanese}
  render();
  const ms=Math.round(performance.now()-begin);
- const count=pageRows.length;
- $("meta").textContent="今回 "+accepted.length+"行 / 蓄積 "+count+"行 / 検出 "+result.detected+"行 / "+ms+" ms";
- status(!fusionReady?"互換モードで読取中 · "+ms+" ms":liveStale&&japanese?"現在未読・翻訳を自動保持中 · "+ms+" ms":accepted.length?"今回 "+accepted.length+"行 / 蓄積 "+count+"行 / 検出 "+result.detected+"行 · "+ms+" ms":result.detected?"文字を確認中… "+result.detected+"行 · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
+ const count=pageRows.length,d=result.diagnostics||{},matched=readings.reduce((n,r)=>n+r.known,0),total=readings.reduce((n,r)=>n+r.total,0),ratio=total?Math.round(matched/total*100):0;
+ const diagnosticText="今回の検出 "+result.detected+"行 / OCR "+result.lines.length+"行 / 推定文字 "+(d.estimatedGlyphs??0)+" / OCR判定文字 "+(d.recognizedGlyphs??0)+" / 不明文字 "+(d.unknownGlyphs??0)+" / 辞書一致 "+ratio+"%（"+matched+"/"+total+"字） / 蓄積 "+count+"行 / "+ms+" ms"+(result.truncated?" / 一部未処理":"");
+ $("meta").textContent=diagnosticText;$("ocrStats").textContent=diagnosticText;
+ status(!fusionReady?"互換モードで読取中 · "+ms+" ms":liveStale&&japanese?"現在未読・翻訳を自動保持中 · "+ms+" ms":accepted.length?"蓄積 "+count+"行 / 検出 "+result.detected+"行 · 辞書 "+ratio+"% · "+ms+" ms":result.detected?"文字を確認中… "+result.detected+"行 · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
  }catch(e){if(liveRunning&&epoch===liveEpoch){previousLive=[];resetFusion();clearLiveOutput();status("自動読取: "+e.message,true)}}finally{busy=false;buttons();if(liveRunning&&epoch===liveEpoch)scheduleLive(180)}
 }
 function stop(){if(liveRunning)clearLiveOutput();$("zoomRow").hidden=true;endLive();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;if(!hasStill){$("surface").hidden=true;$("empty").hidden=false}buttons()}
@@ -642,5 +679,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r28",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r29",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
