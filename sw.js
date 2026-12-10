@@ -1,4 +1,4 @@
-const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r28";
+const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r29";
 const APP_SHELL = [
   "./",
   "./index.html",
