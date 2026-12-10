@@ -123,7 +123,7 @@ function pageLayout(original){
  const {w,h}=original,mask=new Uint8Array(original.mask),img={mask,w,h};
  for(let y=0;y<h;y++){let n=0;for(let x=0;x<w;x++)n+=mask[y*w+x];if(n>w*.72)mask.fill(0,y*w,(y+1)*w)}
  for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++)n+=mask[y*w+x];if(n>h*.62)for(let y=0;y<h;y++)mask[y*w+x]=0}
- const counts=new Float64Array(w);for(let y=0;y<h;y++)for(let x=0;x<w;x++)counts[x]+=mask[y*w+x];
+ const counts=new Float64Array(w);for(let y=Math.floor(h*.14);y<Math.ceil(h*.86);y++)for(let x=0;x<w;x++)counts[x]+=mask[y*w+x];
  const smooth=new Float64Array(w),radius=Math.max(2,Math.round(w*.007));
  for(let x=0;x<w;x++){let n=0,k=0;for(let j=Math.max(0,x-radius);j<=Math.min(w-1,x+radius);j++){n+=counts[j];k++}smooth[x]=n/k}
  const median=med(Array.from(smooth).filter(v=>v>1));
@@ -152,18 +152,18 @@ function pageLayout(original){
  const topSpan=spanning.filter(b=>b.top<h*.23),bottomSpan=spanning.filter(b=>b.bottom>h*.80);
  const bodyMask=new Uint8Array(mask);for(const b of [...topSpan,...bottomSpan])bodyMask.fill(0,b.top*w,b.bottom*w);
  const regions=[];
- for(const b of topSpan)regions.push({img:extract(mask,w,h,0,b.top,w,b.bottom),offset:0,top:b.top,column:-1});
+ for(const b of topSpan)regions.push({img:extract(mask,w,h,0,b.top,w,b.bottom),offset:0,top:b.top,column:-1,band:{l:b.l,r:b.r,top:0,bottom:b.bottom-b.top}});
  regions.push({img:extract(bodyMask,w,h,0,0,x,h),offset:0,top:0,column:0},{img:extract(bodyMask,w,h,x,0,w,h),offset:x,top:0,column:1});
- for(const b of bottomSpan)regions.push({img:extract(mask,w,h,0,b.top,w,b.bottom),offset:0,top:b.top,column:2});
+ for(const b of bottomSpan)regions.push({img:extract(mask,w,h,0,b.top,w,b.bottom),offset:0,top:b.top,column:2,band:{l:b.l,r:b.r,top:0,bottom:b.bottom-b.top}});
  return {columns:2,regions};
 }
 function pageBands(aligned,limit=48){
- const layout=pageLayout(aligned),rows=[];
+ const layout=pageLayout(aligned),rows=[];let detected=0;
  for(const region of layout.regions){
-  const bands=paragraphBands(region.img);
-  for(const band of bands.slice(0,layout.columns===2?24:48))rows.push({region,band});
+  const bands=region.band?[region.band]:paragraphBands(region.img);detected+=bands.length;
+  for(const band of bands.slice(0,layout.columns===2?22:48))rows.push({region,band});
  }
- return {columns:layout.columns,rows:rows.slice(0,limit),detected:rows.length,truncated:rows.length>limit};
+ return {columns:layout.columns,rows:rows.slice(0,limit),detected,truncated:detected>Math.min(limit,rows.length)};
 }
 function readParagraphMask(original,engine){
  const angle=chooseAngle(original),aligned=deskew(original,angle),layout=pageBands(aligned,48),lines=[];
