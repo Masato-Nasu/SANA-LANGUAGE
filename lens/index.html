@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>25 / ALPHA</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>26 / ALPHA</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -23,7 +23,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 <dialog id="settingsDialog" class="sheet" aria-labelledby="settingsTitle"><div class="sheetHead"><h2 id="settingsTitle">設定・詳細読取</h2><button id="closeSettings">閉じる</button></div><div class="sheetBody"><div class="bar primaryToolbar"><label class="file">画像から読む<input id="file" type="file" accept="image/*"></label><button id="live" disabled>自動読取 OFF</button><button id="stop" disabled>停止</button></div>
 <div class="bar primaryToolbar"><button id="freeze" disabled>撮影・詳細読取</button><button id="scan" disabled>詳細読取</button></div><label class="autoRangeLabel"><input id="autoRange" type="checkbox" checked> 読取範囲を自動検出</label><div class="liveHint">文字にかざすだけで読み取ります。図版・罫線を避けてください。</div><details id="advanced" class="advanced"><summary>認識設定・原文の修正</summary><div class="row"><small>枠の横幅</small><input id="cw" type="range" min="8" max="100" value="90"></div><div class="row"><small>枠の高さ</small><input id="ch" type="range" min="5" max="100" value="60"></div><details><summary>読取枠の位置調整</summary><div class="row"><small>左右</small><input id="cx" type="range" min="0" max="100" value="50"></div><div class="row"><small>上下</small><input id="cy" type="range" min="0" max="100" value="50"></div></details>
 <div class="bar"><button id="rotate" disabled>画像を90°回転</button></div>
-<div class="row"><label for="readMode">読取モード</label><select id="readMode"><option value="line">1行・表題</option><option value="paragraph" selected>複数行・本文（1段）</option></select></div><div id="paragraphHint" class="muted">段組みの本文は、左段・右段を別々に囲んでください。図や罫線を除き、文字を大きく撮影してください。</div><div class="row"><label><input id="auto" type="checkbox" checked> 文字列を自動検出（実写用）</label></div><div class="muted">枠を指で移動・2本指で拡縮できます。表紙や本文の文字に近づけてください。</div><div class="row" id="zoomRow" hidden><small>カメラズーム</small><input id="zoom" type="range" min="1" max="4" step="0.1" value="1"></div><div class="bar"><button id="focus" disabled>文字に合わせて枠を縮小</button></div><details id="diagnostic"><summary>認識に使用した画像（確認・保存）</summary><p class="muted">最後に読み取った範囲そのものです。端末内にのみ保持され、外部へ送信されません。</p><canvas id="scanPreview" hidden style="width:100%;height:auto;background:#fff"></canvas><div class="bar"><button id="saveCrop" disabled>読取画像をPNG保存</button></div><div id="scanSize" class="muted"></div></details><div id="paragraphList" hidden></div><div id="candidateList" class="bar" hidden></div><div id="shapeList" class="bar" hidden></div><div id="partialList" class="bar" hidden></div><details><summary>補助辞書（百科事典の語彙）</summary><p class="muted">正式辞書にない語を任意で登録できます。表題の公開表記を補助語彙として登録済みです。ページ画像やページ番号は参照しません。</p><textarea id="glossary" spellcheck="false" aria-label="補助辞書">ntejikahyaro=百科事典</textarea><small>1行に SANA語=日本語。画像認識候補の照合にだけ使います。</small></details><div class="row"><label><input id="correction" type="checkbox"> 辞書補正・欠落補完（候補）</label><label><input id="showOverlay" type="checkbox" checked> 画像上に翻訳</label></div>
+<div class="row"><label for="readMode">読取モード</label><select id="readMode"><option value="line">1行・表題</option><option value="paragraph" selected>複数行・ページ全体</option></select></div><div id="paragraphHint" class="muted">段組みを自動検出し、左段から右段の順に読み取ります。文字が小さい場合は近づけてください。</div><div class="row"><label><input id="auto" type="checkbox" checked> 文字列を自動検出（実写用）</label></div><div class="muted">枠を指で移動・2本指で拡縮できます。表紙や本文の文字に近づけてください。</div><div class="row" id="zoomRow" hidden><small>カメラズーム</small><input id="zoom" type="range" min="1" max="4" step="0.1" value="1"></div><div class="bar"><button id="focus" disabled>文字に合わせて枠を縮小</button></div><details id="diagnostic"><summary>認識に使用した画像（確認・保存）</summary><p class="muted">最後に読み取った範囲そのものです。端末内にのみ保持され、外部へ送信されません。</p><canvas id="scanPreview" hidden style="width:100%;height:auto;background:#fff"></canvas><div class="bar"><button id="saveCrop" disabled>読取画像をPNG保存</button></div><div id="scanSize" class="muted"></div></details><div id="paragraphList" hidden></div><div id="candidateList" class="bar" hidden></div><div id="shapeList" class="bar" hidden></div><div id="partialList" class="bar" hidden></div><details><summary>補助辞書（百科事典の語彙）</summary><p class="muted">正式辞書にない語を任意で登録できます。表題の公開表記を補助語彙として登録済みです。ページ画像やページ番号は参照しません。</p><textarea id="glossary" spellcheck="false" aria-label="補助辞書">ntejikahyaro=百科事典</textarea><small>1行に SANA語=日本語。画像認識候補の照合にだけ使います。</small></details><div class="row"><label><input id="correction" type="checkbox"> 辞書補正・欠落補完（候補）</label><label><input id="showOverlay" type="checkbox" checked> 画像上に翻訳</label></div>
 <div class="bar"><button id="selftest" disabled>認識エンジンの自己テスト</button></div>
 <section class="panel"><h2>01 / OPTICAL TRANSCRIPTION</h2><textarea id="sana" spellcheck="false" placeholder="認識したSANA語（修正できます）"></textarea><div id="meta" class="muted"></div><div class="bar"><button id="translate" disabled>日本語へ復元</button><button id="copySana">SANAをコピー</button></div></section>
 <details><summary>英語翻訳設定 / BYOK</summary><p class="muted">対応ブラウザの端末内翻訳を優先。非対応の場合、任意でOpenAI APIを使用できます。ライブ中は「英訳（手動 / BYOK）」、停止時はEnglishボタンによる明示操作でのみ日本語復元文を送信します。画像・キーは保存しません。API利用料は別途発生します。</p><label>OpenAI API key<input id="key" type="password" autocomplete="off" placeholder="任意"></label><label>Model<input id="model" type="text" value="gpt-4.1-mini"></label></details>
@@ -117,19 +117,66 @@ function paragraphBands(img){
  return {l,r:r+1,top,bottom}
  }).filter(b=>b.r-b.l>=(b.bottom-b.top)*2.4)
 }
+// Layout detection: remove long page rules, then find a persistent low-ink gutter.
+// Keep actual glyph pixels; only near-continuous rules are removed.
+function pageLayout(original){
+ const {w,h}=original,mask=new Uint8Array(original.mask),img={mask,w,h};
+ for(let y=0;y<h;y++){let n=0;for(let x=0;x<w;x++)n+=mask[y*w+x];if(n>w*.72)mask.fill(0,y*w,(y+1)*w)}
+ for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++)n+=mask[y*w+x];if(n>h*.62)for(let y=0;y<h;y++)mask[y*w+x]=0}
+ const counts=new Float64Array(w);for(let y=0;y<h;y++)for(let x=0;x<w;x++)counts[x]+=mask[y*w+x];
+ const smooth=new Float64Array(w),radius=Math.max(2,Math.round(w*.007));
+ for(let x=0;x<w;x++){let n=0,k=0;for(let j=Math.max(0,x-radius);j<=Math.min(w-1,x+radius);j++){n+=counts[j];k++}smooth[x]=n/k}
+ const median=med(Array.from(smooth).filter(v=>v>1));
+ const low=Uint8Array.from(smooth,(v,x)=>x>w*.22&&x<w*.78&&v<=Math.max(1.8,median*.18)?1:0);
+ const candidates=runs(low,1).filter(([l,r])=>r-l>=Math.max(4,w*.009)).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
+ let split=null;
+ for(const [l,r] of candidates){
+  const x=Math.round((l+r)/2);
+  const left=extract(mask,w,h,0,0,x,h),right=extract(mask,w,h,x,0,w,h);
+  const A=paragraphBands(left),B=paragraphBands(right);
+  if(A.length<3||B.length<3)continue;
+  const leftInk=counts.slice(0,x).reduce((a,b)=>a+b,0),rightInk=counts.slice(x).reduce((a,b)=>a+b,0);
+  if(Math.min(leftInk,rightInk)<Math.max(leftInk,rightInk)*.20)continue;
+  const top=Math.max(A[0].top,B[0].top),bottom=Math.min(A.at(-1).bottom,B.at(-1).bottom);
+  if(bottom-top<h*.15)continue;
+  split={x,l,r};break;
+ }
+ if(!split)return {columns:1,regions:[{img,offset:0,top:0,column:0}]};
+ const {x,l,r}=split;
+ // Full-width heading/footer bands with ink crossing the gutter are kept separate.
+ const spanning=paragraphBands(img).filter(b=>{
+  if(b.l>=l||b.r<=r)return false;
+  let n=0;for(let yy=b.top;yy<b.bottom;yy++)for(let xx=l;xx<r;xx++)n+=mask[yy*w+xx];
+  return n>=Math.max(3,(r-l)*(b.bottom-b.top)*.035);
+ });
+ const topSpan=spanning.filter(b=>b.top<h*.23),bottomSpan=spanning.filter(b=>b.bottom>h*.80);
+ const bodyMask=new Uint8Array(mask);for(const b of [...topSpan,...bottomSpan])bodyMask.fill(0,b.top*w,b.bottom*w);
+ const regions=[];
+ for(const b of topSpan)regions.push({img:extract(mask,w,h,0,b.top,w,b.bottom),offset:0,top:b.top,column:-1});
+ regions.push({img:extract(bodyMask,w,h,0,0,x,h),offset:0,top:0,column:0},{img:extract(bodyMask,w,h,x,0,w,h),offset:x,top:0,column:1});
+ for(const b of bottomSpan)regions.push({img:extract(mask,w,h,0,b.top,w,b.bottom),offset:0,top:b.top,column:2});
+ return {columns:2,regions};
+}
+function pageBands(aligned,limit=48){
+ const layout=pageLayout(aligned),rows=[];
+ for(const region of layout.regions){
+  const bands=paragraphBands(region.img);
+  for(const band of bands.slice(0,layout.columns===2?24:48))rows.push({region,band});
+ }
+ return {columns:layout.columns,rows:rows.slice(0,limit),detected:rows.length,truncated:rows.length>limit};
+}
 function readParagraphMask(original,engine){
- const angle=chooseAngle(original),img=deskew(original,angle),{mask,w,h}=img,bands=paragraphBands(img),lines=[];
- for(const b of bands.slice(0,30)){
- const rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12));
+ const angle=chooseAngle(original),aligned=deskew(original,angle),layout=pageBands(aligned,48),lines=[];
+ for(const {region,band:b} of layout.rows){
+ const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12));
  const l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
  const row=extract(mask,w,h,l,top,r,bottom),fast=fitSeparated(row,engine),alternatives=[];
  if(fast)alternatives.push(linguistic(fast,engine));
- // Only try the slower uniform-grid engine on rows where individual glyph fit is weak.
  if(!fast||fast.quality<.94||fast.unknown){const slow=fitLine(row,engine);if(slow)alternatives.push(linguistic(slow,engine))}
  const best=alternatives.sort((a,b)=>b.quality-a.quality)[0]||null;
- lines.push({best,alternatives:alternatives.filter((v,i,a)=>!a.slice(0,i).some(u=>u.sana===v.sana)),box:{x:l/w,y:top/h,w:(r-l)/w,h:(bottom-top)/h}});
+ lines.push({best,column:region.column,alternatives:alternatives.filter((v,i,a)=>!a.slice(0,i).some(u=>u.sana===v.sana)),box:{x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h}});
  }
- return {lines,angle,truncated:bands.length>30};
+ return {lines,angle,columns:layout.columns,truncated:layout.truncated};
 }
 function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);return readParagraphMask({mask:inkMask(gray,w,h),w,h},engine)}
 
@@ -180,14 +227,15 @@ function cameraBox(box,angle,w,h,aw,ah){
  return {x:l,y:t,w:r-l,h:b-t}
 }
 function liveRead(canvas,engine){
- const raw=liveMask(canvas),angle=fastAngle(raw),aligned=deskew(raw,angle),selected=selectColumn(aligned),img=selected.img,{mask,w,h}=img;
- const bands=paragraphBands(img),lines=[];
- for(const b of bands.slice(0,20)){
- const rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
- const row=extract(mask,w,h,l,top,r,bottom);let best=fitSeparated(row,engine,true);if(best&&best.quality<.91&&rh>=8){const refined=fitSeparated(row,engine,false);if(refined&&refined.quality>best.quality)best=refined}
- if(best){const box={x:(selected.offset+l)/aligned.w,y:top/h,w:(r-l)/aligned.w,h:(bottom-top)/h};lines.push({...best,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})}
+ const raw=liveMask(canvas),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48),lines=[];
+ for(const {region,band:b} of layout.rows){
+ const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
+ const row=extract(mask,w,h,l,top,r,bottom);let best=fitSeparated(row,engine,true);
+ // Whole-page mode keeps the live path bounded; slow refinement remains available in detailed scan.
+ if(layout.columns===1&&best&&best.quality<.91&&rh>=8){const refined=fitSeparated(row,engine,false);if(refined&&refined.quality>best.quality)best=refined}
+ if(best){const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};lines.push({...best,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})}
  }
- return {lines,angle,detected:bands.length,columns:selected.columns}
+ return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated}
 }
 function stableLines(previous,current,isValid){
  const used=new Set(),out=[];
@@ -233,9 +281,9 @@ function fuseLiveFrames(tracks,lines,engine){
  next.push({frames,missed:0});out.push(fuseEvidence(frames,engine));
  }
  for(let i=0;i<tracks.length;i++)if(!used.has(i)&&tracks[i].missed<1)next.push({...tracks[i],missed:tracks[i].missed+1});
- return {tracks:next.slice(0,40),lines:out};
+ return {tracks:next.slice(0,60),lines:out};
 }
-root.SanaOptics={version:23,cameraBox,fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+root.SanaOptics={version:26,pageLayout,pageBands,cameraBox,fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
 
 </script><script type="text/plain" id="embeddedWorker">
@@ -304,7 +352,7 @@ async function workerRead(img){
  if(!liveWorker){const url=URL.createObjectURL(new Blob([$("embeddedOptics").textContent,"\n",$("embeddedWorker").textContent],{type:"text/javascript"}));try{liveWorker=new Worker(url)}finally{URL.revokeObjectURL(url)}liveWorker.onmessage=e=>{if(workerTask&&e.data.id===workerTask.id){const t=workerTask;workerTask=null;clearTimeout(t.timeout);e.data.error?t.reject(Error(e.data.error)):t.resolve(e.data.result)}};liveWorker.onerror=()=>{workerDisabled=true;closeLiveWorker()}}
  const bitmap=await createImageBitmap(img);const masks={};for(const c of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|")masks[c]=engine.segMaskOf(c);
  if(!liveWorker){bitmap.close();throw Error("worker stopped")}
- return await new Promise((resolve,reject)=>{const id=++workerSeq;const timeout=setTimeout(()=>{workerDisabled=true;closeLiveWorker()},2500);workerTask={id,resolve,reject,timeout};liveWorker.postMessage({id,bitmap,masks},[bitmap])});
+ return await new Promise((resolve,reject)=>{const id=++workerSeq;const timeout=setTimeout(()=>{workerDisabled=true;closeLiveWorker()},4500);workerTask={id,resolve,reject,timeout};liveWorker.postMessage({id,bitmap,masks},[bitmap])});
  }catch(e){if(!liveRunning)throw e;workerDisabled=true;closeLiveWorker();return SanaOptics.liveRead(img,engine)}
 }
 function quickPreview(text){const chunks=translateChunks(text);let known=0,total=0;const parts=[];for(const c of chunks){const s=String(c.s??""),j=String(c.j??"");if(/[a-z?]/i.test(s)){total+=s.length;if(!unresolvedChunk(c)&&/[\u3040-\u30ff\u3400-\u9fff]/.test(j))known+=s.length}
@@ -317,7 +365,7 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  const sig=frameFingerprint(img),now=performance.now();if(lastFingerprint&&japanese&&!liveStale&&liveFrameCount>=2&&now-lastFullCheck<1200&&sig.every((v,i)=>v===lastFingerprint[i]))return;
  lastFingerprint=sig;lastFullCheck=now;
  const g=img.cameraGeometry,old=positionGeometry;if(old&&["left","top","width","height"].some(k=>Math.abs(g[k]-old[k])>.035)){resetFusion();previousLive=[]}const generation=fusionGeneration;const result=await workerRead(img);if(!liveRunning||epoch!==liveEpoch||pointers.size||generation!==fusionGeneration)return;
- const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===23;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=fused.lines}else{fusionTracks=[];result.lines=original;}
+ const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===26;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=fused.lines}else{fusionTracks=[];result.lines=original;}
  // Empty or incompatible frames do not contribute to a different row.
  const integrated=result.lines.filter(l=>(l.fusedFrames||1)>1).length;
  const readings=result.lines.map(line=>({line,...quickPreview(line.sana)}));
@@ -326,15 +374,15 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  const stable=SanaOptics.stableLines(previousLive,result.lines,t=>validateReading(t).ok&&!translateChunks(t).some(unresolvedChunk));
  previousLive=result.lines;liveFrameCount++;
  const selected=new Set(accepted.map(r=>r.line));const parts=[];let run=[];function flush(){if(run.length){parts.push(quickPreview(run.join(" ")).text);run=[]}}
- for(const line of result.lines){if(selected.has(line))run.push(line.sana);else{flush();if(parts.at(-1)!=="［…］")parts.push("［…］")}}flush();
+ let priorColumn=null;for(const line of result.lines){if(priorColumn!==null&&line.column!==priorColumn)flush();priorColumn=line.column;if(selected.has(line))run.push(line.sana);else{flush();if(parts.at(-1)!=="［…］")parts.push("［…］")}}flush();
  if(accepted.length){const raw=accepted.map(r=>r.line.sana).join("\n"),next=parts.join("\n");
  const same=!!japanese;
  const weaker=same&&readingScore(raw,next)<readingScore(sana.value,japanese);
  if(!weaker){if(raw!==sana.value||next!==japanese){sana.value=raw;japanese=next;english="";revision++}liveStale=false}else{liveStale=true}
  rememberReading(raw,next);
  }else{liveStale=!!japanese}render();
- const ms=Math.round(performance.now()-begin);$("meta").textContent="自動読取 / "+accepted.length+"行 / 複数画像統合 "+integrated+"行 / "+ms+" ms"+(!fusionReady?" / 互換モード":"")+(result.columns>1?" / 1段を選択":"");
- status(!fusionReady?"互換モードで読取中（最新版へ再読込してください） · "+ms+" ms":liveStale&&japanese?"前回の読取結果を保持中 · "+ms+" ms":accepted.length?"暫定翻訳 "+accepted.length+"行 · 統合 "+integrated+"行 · "+ms+" ms":japanese?"前回の翻訳を保持中 · "+ms+" ms":result.detected?"文字を確認中… · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
+ const ms=Math.round(performance.now()-begin);$("meta").textContent="自動読取 / "+accepted.length+"行 / 複数画像統合 "+integrated+"行 / "+ms+" ms"+(!fusionReady?" / 互換モード":"")+(result.columns>1?" / "+result.columns+"段":"");
+ status(!fusionReady?"互換モードで読取中（最新版へ再読込してください） · "+ms+" ms":liveStale&&japanese?"前回の読取結果を保持中 · "+ms+" ms":accepted.length?"暫定翻訳 "+accepted.length+"行 / "+result.columns+"段 · 統合 "+integrated+"行 · "+ms+" ms":japanese?"前回の翻訳を保持中 · "+ms+" ms":result.detected?"文字を確認中… · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
  }catch(e){if(liveRunning&&epoch===liveEpoch){previousLive=[];resetFusion();clearLiveOutput();status("自動読取: "+e.message,true)}}finally{busy=false;buttons();if(liveRunning&&epoch===liveEpoch)scheduleLive(180)}
 }
 function stop(){if(liveRunning)clearLiveOutput();$("zoomRow").hidden=true;endLive();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;if(!hasStill){$("surface").hidden=true;$("empty").hidden=false}buttons()}
@@ -537,5 +585,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r25",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r26",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
