@@ -1,0 +1,171 @@
+{
+  "samples": [
+    {
+      "file": "1000025478.jpg.gray",
+      "width": 950,
+      "height": 715,
+      "rows": [
+        {
+          "text": "rubinose tsubukushoro ga",
+          "y": 0.04556643356643357
+        },
+        {
+          "text": "ruase. isoholi neuro no",
+          "y": 0.1378741258741259
+        },
+        {
+          "text": "nmeuhyoro la na nasachili",
+          "y": 0.23018181818181818
+        },
+        {
+          "text": "kero ga ruehase tokoaro ga",
+          "y": 0.3196923076923077
+        },
+        {
+          "text": "ruase.",
+          "y": 0.41200000000000003
+        },
+        {
+          "text": "neuro kara",
+          "y": 0.591020979020979
+        },
+        {
+          "text": "rureritose-vapa-veta",
+          "y": 0.68193006993007
+        },
+        {
+          "text": "zumiro na kikuaro mu",
+          "y": 0.7728391608391608
+        },
+        {
+          "text": "rutoase-veni haro la",
+          "y": 0.860951048951049
+        },
+        {
+          "text": "bukohase-vapa.",
+          "y": 0.9518601398601398
+        }
+      ],
+      "page": 16,
+      "crop": [
+        180,
+        520,
+        1130,
+        1235
+      ]
+    },
+    {
+      "file": "1000025479.jpg.gray",
+      "width": 1220,
+      "height": 910,
+      "rows": [
+        {
+          "text": "tsubukushoro no kikuaro na",
+          "y": 0.04606593406593407
+        },
+        {
+          "text": "haro ya naharo mu",
+          "y": 0.14057142857142857
+        },
+        {
+          "text": "ruesasase. ioli-vani no",
+          "y": 0.2317802197802198
+        },
+        {
+          "text": "tsubukushoro hadene neuro",
+          "y": 0.3207912087912088
+        },
+        {
+          "text": "te haro mu busumuse nbuburo",
+          "y": 0.41309890109890113
+        },
+        {
+          "text": "core.",
+          "y": 0.50210989010989
+        },
+        {
+          "text": "kikuaro no buinaro la na",
+          "y": 0.6713406593406593
+        },
+        {
+          "text": "zumiro ya tsushiburo mu",
+          "y": 0.7548571428571429
+        },
+        {
+          "text": "bukohase rotsuro ga ruase.",
+          "y": 0.8405714285714286
+        },
+        {
+          "text": "neuro kara rukuse-veta",
+          "y": 0.9240879120879121
+        }
+      ],
+      "page": 17,
+      "crop": [
+        200,
+        400,
+        1420,
+        1310
+      ]
+    },
+    {
+      "file": "1000025480.jpg.gray",
+      "width": 1015,
+      "height": 805,
+      "rows": [
+        {
+          "text": "zumiro na sono rotsuro mu",
+          "y": 0.04554037267080745
+        },
+        {
+          "text": "rutoase-veni haro made",
+          "y": 0.13622360248447205
+        },
+        {
+          "text": "bukohase-vapa. haro le",
+          "y": 0.2306335403726708
+        },
+        {
+          "text": "rukutsuse-vapa-veta",
+          "y": 0.3200745341614907
+        },
+        {
+          "text": "tsushiburo mo taro no",
+          "y": 0.4107577639751553
+        },
+        {
+          "text": "nbuburo la bukohase-vapa.",
+          "y": 0.5001987577639752
+        },
+        {
+          "text": "kikuaro na daero la",
+          "y": 0.6703850931677019
+        },
+        {
+          "text": "rurekawaase tokoaro ga",
+          "y": 0.7623105590062111
+        },
+        {
+          "text": "ruase. daero la mo haro ga",
+          "y": 0.8492670807453416
+        },
+        {
+          "text": "kutsuase.",
+          "y": 0.9436770186335404
+        }
+      ],
+      "page": 17,
+      "crop": [
+        245,
+        420,
+        1260,
+        1225
+      ]
+    }
+  ],
+  "description": "Reference labels for fixed-frame development evaluation of publicly available vector-text body rows. Image bytes omitted.",
+  "sourceSize": [
+    1536,
+    1536
+  ]
+}
