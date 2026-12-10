@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab3/);
+assert.match(html,/lens-r30-lab4/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -73,3 +73,7 @@ assert.equal(geometry.mergePageRows([first],[another]).rows.length,1);
 assert.equal(geometry.samePageRow(first,r('next line',.10,.37,.48,.034,4)),false);
 assert.equal(geometry.samePageRow(first,r('right column',.63,.31,.30,.034,4,1)),false);
 console.log('PASS: geometric duplicate removal preserves adjacent rows and columns');
+assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:53,ocrLines:0,recognizedGlyphs:0},[]),true,'sparse detection must enter recovery');
+assert.equal(optics.needsOpticalRecovery(0,{estimatedGlyphs:0,ocrLines:0,recognizedGlyphs:0},[]),false,'blank frame stays cheap');
+assert.equal(optics.needsOpticalRecovery(9,{estimatedGlyphs:200,ocrLines:5,recognizedGlyphs:100},[{known:90,total:100}]),true,'coverage gap recovery');
+console.log('PASS: sparse/partial OCR recovery, blank frame and high coverage guard');
