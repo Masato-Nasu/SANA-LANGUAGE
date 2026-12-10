@@ -108,7 +108,7 @@ for(let i=0;i<4;i++)for(let y=5;y<13;y++)for(let x=5+i*18;x<13+i*18;x++)glyphMas
 assert.equal(engine.estimateGlyphs({mask:glyphMask,w:80,h:20}),4);
 assert.ok(engine.opticalMerit({sana:'abcdef',glyphs:6,quality:.9,unknown:0})>engine.opticalMerit({sana:'abc???',glyphs:6,quality:.9,unknown:3}));
 assert.match(html,/phase\*6\)%weak.length/);
-assert.match(html,/workerRead\(img,liveFrameCount\)/);
+assert.match(html,/workerRead\(img,liveFrameCount,opticalRecovery\)/);
 assert.match(html,/id="ocrStats"/);
 console.log('PASS: faint-stroke mask, glyph estimation, ambiguity scoring and diagnostic wiring');
 
@@ -135,3 +135,4 @@ const makeRow=(y,raw)=>({...row(0,y),line:{...row(0,y).line,sana:raw}});
 assert.equal(mergeCtx.translatePageParagraphs([makeRow(.1,'water'),makeRow(.13,'root')],s=>({text:s})),'water root');
 assert.equal(mergeCtx.translatePageParagraphs([makeRow(.1,'water'),makeRow(.3,'root')],s=>({text:s})),'water\n［…］\nroot');
 console.log('PASS: pitch-aware OCR on five active-stroke samples, deduplication and paragraph translation');
+
