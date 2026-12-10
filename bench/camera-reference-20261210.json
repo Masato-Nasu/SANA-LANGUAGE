@@ -1,0 +1,59 @@
+{
+  "description": "Reference for 11 visible left-column body rows of 2026-12-10 screenshot crop; no image embedded. Optical segment vectors from public page 016 decoded independently (not runtime input).",
+  "crop": [
+    170,
+    505,
+    517,
+    876
+  ],
+  "sourceSize": [
+    688,
+    1536
+  ],
+  "rows": [
+    {
+      "text": "tsubukushoro no neuro na",
+      "y": 0.25
+    },
+    {
+      "text": "ioli-vani no ibaro,",
+      "y": 0.31
+    },
+    {
+      "text": "chitsuro no kanaro la",
+      "y": 0.37
+    },
+    {
+      "text": "ruase. neuro na",
+      "y": 0.43
+    },
+    {
+      "text": "tsubukushoro no itaro mu",
+      "y": 0.486
+    },
+    {
+      "text": "ruesasase-vami, chitsuro",
+      "y": 0.543
+    },
+    {
+      "text": "no kanaro kara zumiro ya",
+      "y": 0.6
+    },
+    {
+      "text": "uyotsuhili adna tsushiburo",
+      "y": 0.655
+    },
+    {
+      "text": "mu rureritose.",
+      "y": 0.71
+    },
+    {
+      "text": "itofuli neuro kara isoholi",
+      "y": 0.816
+    },
+    {
+      "text": "neuro ga rurekawaase-veni",
+      "y": 0.87
+    }
+  ]
+}
