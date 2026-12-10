@@ -45,5 +45,31 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab2/);
+assert.match(html,/lens-r30-lab3/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
+// A line tilted by 1.5 degrees: sub-degree local correction must find
+// the opposite slope without changing the original image.
+const original=line('tsubukushoro no neuro na',24),tilted={w:original.w,h:original.h+30,mask:new Uint8Array(original.w*(original.h+30))};
+for(let y=0;y<original.h;y++)for(let x=0;x<original.w;x++)if(original.mask[y*original.w+x]){
+ const yy=y+4+Math.round(x*Math.tan(1.5*Math.PI/180));if(yy<tilted.h)tilted.mask[yy*tilted.w+x]=1;
+}
+assert.ok(Math.abs(optics.fineRowAngle(tilted)+1.5)<=.5,'local deskew');
+const partial={w:350,h:250,mask:new Uint8Array(350*250)};
+for(let i=0;i<8;i++){const y=25+23*i;for(let x=24+(i*3)%14;x<275;x+=14)for(let yy=y;yy<y+9;yy++)for(let xx=x;xx<x+6;xx++)partial.mask[yy*350+xx]=1;
+ for(let yy=y;yy<y+8;yy++)for(let xx=342;xx<349;xx++)partial.mask[yy*350+xx]=1;
+}
+const uncropped=optics.pageLayout(partial,false),cropped=optics.pageLayout(partial,true);
+assert.equal(uncropped.regions[0].img.w,350);assert.ok(cropped.regions[0].img.w<340,'persistent edge sliver excluded');
+assert.equal(partial.mask[26*350+345],1,'input unmodified');
+console.log('PASS: sub-degree residual skew and conservative clipped-column recovery');
+
+const funcs=html.slice(html.indexOf('function rowBox('),html.indexOf('function translatePageParagraphs('))+html.slice(html.indexOf('function readingSimilarity('),html.indexOf('function readingScore('));
+const geometry=new Function(funcs+';return {samePageRow,dedupePageRows,mergePageRows}')();
+const r=(sana,x,y,w,h,known,column=0)=>({line:{sana,quality:.9,unknown:0,column,cameraBox:{x,y,w,h}},known,ratio:known/sana.length});
+const first=r('root text',.10,.31,.48,.034,4),another=r('different raw',0,.305,.58,.047,7);
+assert.equal(geometry.samePageRow(first,another),true,'same physical row despite changed OCR');
+assert.equal(geometry.dedupePageRows([first,another]).length,1);
+assert.equal(geometry.mergePageRows([first],[another]).rows.length,1);
+assert.equal(geometry.samePageRow(first,r('next line',.10,.37,.48,.034,4)),false);
+assert.equal(geometry.samePageRow(first,r('right column',.63,.31,.30,.034,4,1)),false);
+console.log('PASS: geometric duplicate removal preserves adjacent rows and columns');
