@@ -1,0 +1,59 @@
+{
+  "description": "Second screenshot (LAB2), crop 170,630,518,997; same public page 016 body vector reference, approximate body row locations.",
+  "crop": [
+    170,
+    630,
+    518,
+    997
+  ],
+  "sourceSize": [
+    688,
+    1536
+  ],
+  "rows": [
+    {
+      "text": "tsubukushoro no neuro na",
+      "y": 0.16
+    },
+    {
+      "text": "ioli-vani no ibaro,",
+      "y": 0.215
+    },
+    {
+      "text": "chitsuro no kanaro la",
+      "y": 0.265
+    },
+    {
+      "text": "ruase. neuro na",
+      "y": 0.315
+    },
+    {
+      "text": "tsubukushoro no itaro mu",
+      "y": 0.37
+    },
+    {
+      "text": "ruesasase-vami, chitsuro",
+      "y": 0.425
+    },
+    {
+      "text": "no kanaro kara zumiro ya",
+      "y": 0.475
+    },
+    {
+      "text": "uyotsuhili adna tsushiburo",
+      "y": 0.527
+    },
+    {
+      "text": "mu rureritose.",
+      "y": 0.58
+    },
+    {
+      "text": "itofuli neuro kara isoholi",
+      "y": 0.684
+    },
+    {
+      "text": "neuro ga rurekawaase-veni",
+      "y": 0.735
+    }
+  ]
+}
