@@ -289,7 +289,7 @@ function liveRead(canvas,engine,phase=0){
  for(const {region,band:b} of layout.rows){
  const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
  const row=extract(mask,w,h,l,top,r,bottom),estimate=estimateGlyphs(row);
- let best=fitSeparated(row,engine,true);if(!best||best.quality<.97||best.unknown){const pitchFit=fitPitchWords(row,engine);if(opticalMerit(pitchFit)>opticalMerit(best)+.015)best=pitchFit}const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
+ let best=fitSeparated(row,engine,true);const pitchFit=fitPitchWords(row,engine);if(pitchFit&&(!best||pitchFit.glyphs>=best.glyphs*.9&&opticalMerit(pitchFit)>opticalMerit(best)+.002))best=pitchFit;const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
  pending.push({row,rh,best,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
  }
  // Limit expensive grid recovery to a rotating subset of weak lines.
