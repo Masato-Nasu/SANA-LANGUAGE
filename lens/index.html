@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -193,12 +193,36 @@ function liveMask(canvas,phase=0){
  const tile=32;for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){let sum=0,n=0;for(let yy=y;yy<Math.min(h,y+tile);yy+=2)for(let xx=x;xx<Math.min(w,x+tile);xx+=2){sum+=gray[yy*w+xx];n++}if(sum/Math.max(1,n)<105)for(let yy=y;yy<Math.min(h,y+tile);yy++)mask.fill(0,yy*w+x,yy*w+Math.min(w,x+tile))}
  return {mask,w,h};
 }
+// Ornamental frames are characterized by paired, persistent dense edge bands.
+// Suppress such bands before estimating skew; never crop a lone page margin.
+function trimFrameInk(img){
+ const {mask,w,h}=img;
+ function edges(vertical){
+  const n=vertical?w:h,m=vertical?h:w,a=new Float32Array(n),lo=Math.floor(m*.15),hi=Math.ceil(m*.85);
+  for(let i=0;i<n;i++){let sum=0;for(let j=lo;j<hi;j++)sum+=vertical?mask[j*w+i]:mask[i*w+j];a[i]=sum/(hi-lo)}
+  const window=Math.max(3,Math.round(n*.012)),smooth=new Float32Array(n);
+  for(let i=0;i<n;i++){let sum=0,count=0;for(let j=Math.max(0,i-window);j<=Math.min(n-1,i+window);j++){sum+=a[j];count++}smooth[i]=sum/count}
+  const band=Math.round(n*.15);let left=-1,right=n;
+  for(let i=0;i<band;i++)if(smooth[i]>.22)left=i;
+  for(let i=n-1;i>=n-band;i--)if(smooth[i]>.22)right=i;
+  if(left<0||right===n)return null;
+  let L=left,R=right;while(L<band&&smooth[L]>.09)L++;while(R>n-band&&smooth[R]>.09)R--;
+  if(L>=band||R<=n-band)return null;
+  return [L+1,R];
+ }
+ const x=edges(true),y=edges(false);
+ if(!x&&!y)return img;
+ const clean=new Uint8Array(mask),[l,r]=x||[0,w],[t,b]=y||[0,h];
+ for(let yy=0;yy<h;yy++){if(yy<t||yy>=b)clean.fill(0,yy*w,(yy+1)*w);else{clean.fill(0,yy*w,yy*w+l);clean.fill(0,yy*w+r,(yy+1)*w)}}
+ return {mask:clean,w,h};
+}
+
 function fastAngle(img){
- const {w,h,mask}=img,pts=[],stride=Math.max(2,Math.ceil(Math.sqrt(w*h/90000)));
+ const {w,h,mask}=img,pts=[],stride=Math.max(1,Math.ceil(Math.sqrt(w*h/140000)));
  for(let y=0;y<h;y+=stride)for(let x=0;x<w;x+=stride)if(mask[y*w+x])pts.push([x,y]);
  if(pts.length<30)return 0;
  let bestAngle=0,bestScore=-1;const pad=Math.ceil(w*.16)+4;
- for(const angle of [0,-2,2,-4,4,-6,6,-8,8]){
+ for(const angle of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6,-7,7,-8,8]){
  const sn=Math.sin(angle*Math.PI/180),rows=new Uint32Array(h+2*pad);
  for(const [x,y] of pts)rows[Math.round(y+x*sn)+pad]++;
  let score=0;for(const n of rows)score+=n*n;
@@ -267,6 +291,67 @@ function fitPitchWords(img,engine){
  }
  return best;
 }
+// Match the entire active-stroke silhouette in each separated component.
+// Narrow marks are not discarded. Width and vertical position are evidence.
+const silhouetteCache=new Map();
+function fitSilhouette(img,engine){
+ const {mask,w,h}=img,cols=new Uint8Array(w);let top=h,bottom=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
+ const span=bottom-top+1;if(span<7||span>70)return null;
+ const groups=runs(cols);
+ if(groups.length<3||groups.length>150||groups.some(([l,r])=>r-l>span*1.6))return null;
+ const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}map.set(1," ");
+ const components=groups.map(([l,r])=>{let n=0;for(let y=top;y<=bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];return {l,r,n}});
+ let best=null;
+ // Build raster templates at a few shared row geometries. Fit only horizontal
+ // translation per component; vertical position distinguishes top/bottom marks.
+ for(const scale of [.91,.98,1.05])for(const aspect of [.95,1.08]){
+  const sy=(span-1)*scale,sx=sy*aspect,y0=(span-1-sy)/2,rad=Math.max(.8,span*.055);
+  const cacheKey=span+":"+scale+":"+aspect+":"+[...map.keys()].join(",");let templates=silhouetteCache.get(cacheKey);
+  if(!templates){templates=[];
+  for(const [bits,ch] of map){
+   const segs=paths.filter((_,j)=>bits&(1<<j)).map(p=>[p[0]*sx,y0+p[1]*sy,p[2]*sx,y0+p[3]*sy]);
+   const min=Math.min(...segs.flatMap(p=>[p[0],p[2]]))-rad,max=Math.max(...segs.flatMap(p=>[p[0],p[2]]))+rad;
+   const tw=Math.ceil(max)-Math.floor(min)+1,left=Math.floor(min),pts=[];
+   const marked=new Uint8Array(tw*span);for(const p of segs){for(let y=Math.max(0,Math.floor(Math.min(p[1],p[3])-rad-1));y<Math.min(span,Math.ceil(Math.max(p[1],p[3])+rad+1));y++)for(let x=Math.max(0,Math.floor(Math.min(p[0],p[2])-left-rad-1));x<Math.min(tw,Math.ceil(Math.max(p[0],p[2])-left+rad+1));x++)if(dist(x+left,y,...p)<=rad+.28)marked[y*tw+x]=1;}for(let i=0;i<marked.length;i++)if(marked[i])pts.push(i%tw,Math.floor(i/tw));
+   if(pts.length)templates.push({bits,ch,tw,left,pts:Int16Array.from(pts)});
+  }if(silhouetteCache.size>=36)silhouetteCache.delete(silhouetteCache.keys().next().value);silhouetteCache.set(cacheKey,templates);}
+  let quality=0,unknown=0,raw="",last=null;const decoded=[];
+  for(const g of components){
+   let winner=null;
+   for(const t of templates){
+    if(Math.abs(g.r-g.l-t.tw)>Math.max(3,span*.23))continue;
+    const origin=Math.round((g.l+g.r-1-(t.tw-1))/2);
+    for(const shift of [-1,0,1]){
+     let overlap=0;for(let j=0;j<t.pts.length;j+=2){const xx=origin+t.pts[j]+shift;if(xx>=g.l&&xx<g.r&&mask[(top+t.pts[j+1])*w+xx])overlap++}
+     const q=2*overlap/(g.n+t.pts.length/2);
+     if(!winner||q>winner.q)winner={bits:t.bits,ch:t.ch,q,x:origin+shift-t.left};
+    }
+   }
+   if(!winner||winner.q<.54){unknown++;decoded.push({ch:"?",q:0,x:(g.l+g.r-sx)/2});continue}
+   quality+=winner.q;decoded.push(winner)
+  }
+  const typical=med(decoded.slice(1).map((d,i)=>d.x-decoded[i].x).filter(d=>d>sx*.85&&d<sx*1.95))||sx*1.45;
+  for(const d of decoded){
+   if(last&&last.ch!==" "&&d.ch!==" "&&d.x-last.x>typical*1.38)raw+=" ";
+   raw+=d.ch;last=d;
+  }
+  const score=quality/groups.length;
+  if(score<.68||unknown>groups.length*.20)continue;
+  const rec={sana:raw.trim().replace(/ +/g," "),unknown,glyphs:groups.length,rows:1,quality:score,confidence:score,method:"silhouette"};
+  if(!best||rec.quality>best.quality){
+   const evidence=[];let compatible=true;
+   for(const d of decoded){if(d.ch===" ")continue;if(d.bits===undefined){compatible=false;break}let bits=0;const votes=[];
+    for(let j=0;j<6;j++){const p=paths[j];let n=0;for(let k=0;k<7;k++){const f=.15+.7*k/6;n+=hit(mask,w,h,d.x+(p[0]+(p[2]-p[0])*f)*sx,top+y0+(p[1]+(p[3]-p[1])*f)*sy,Math.max(0,Math.floor(rad)))}votes.push(n);if(n>=5)bits|=1<<j}
+    if(bits!==d.bits){compatible=false;break}evidence.push(votes)
+   }
+   if(compatible&&evidence.length===rec.sana.replace(/\s/g,"").length)rec.evidence=evidence;
+   best=rec;
+  }
+ }
+ return best;
+}
+
 function estimateGlyphs(row){
  const {mask,w,h}=row,cols=new Uint8Array(w);let top=h,bottom=-1;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
@@ -285,11 +370,11 @@ function opticalMerit(rec){
  return rec.quality-((rec.unknown||0)/glyphs)*.18;
 }
 function liveRead(canvas,engine,phase=0){
- const raw=liveMask(canvas,phase),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48),lines=[],pending=[];
+ const raw=trimFrameInk(liveMask(canvas,phase)),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48),lines=[],pending=[];
  for(const {region,band:b} of layout.rows){
  const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
  const row=extract(mask,w,h,l,top,r,bottom),estimate=estimateGlyphs(row);
- let best=fitSeparated(row,engine,true);const pitchFit=fitPitchWords(row,engine);if(pitchFit&&(!best||pitchFit.glyphs>=best.glyphs*.9&&opticalMerit(pitchFit)>opticalMerit(best)+.002))best=pitchFit;const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
+ let best=fitSeparated(row,engine,true);const pitchFit=fitPitchWords(row,engine);if(pitchFit&&(!best||pitchFit.glyphs>=best.glyphs*.9&&opticalMerit(pitchFit)>opticalMerit(best)+.002))best=pitchFit;const silhouette=fitSilhouette(row,engine);if(silhouette&&silhouette.quality>=.78&&(!best||silhouette.glyphs>=best.glyphs&&silhouette.quality>=.82))best=silhouette;const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
  pending.push({row,rh,best,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
  }
  // Limit expensive grid recovery to a rotating subset of weak lines.
@@ -357,7 +442,7 @@ function fuseLiveFrames(tracks,lines,engine){
  for(let i=0;i<tracks.length;i++)if(!used.has(i)&&tracks[i].missed<1)next.push({...tracks[i],missed:tracks[i].missed+1});
  return {tracks:next.slice(0,60),lines:out};
 }
-root.SanaOptics={version:30,fitPitchWords,estimateGlyphs,opticalMerit,pageLayout,pageBands,cameraBox,fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
+root.SanaOptics={version:30,trimFrameInk,fitSilhouette,fitPitchWords,estimateGlyphs,opticalMerit,pageLayout,pageBands,cameraBox,fuseLiveFrames,fuseEvidence,fusionCompatible,selectColumn,liveRead,stableLines,analyzeParagraph,readParagraphMask,paragraphBands,analyze,fitLine,inkMask,candidates,chooseAngle,linguistic,similarWords,partialWords,rankReadings,fitSeparated};
 })(globalThis);
 
 </script><script type="text/plain" id="embeddedWorker">
