@@ -1,0 +1,191 @@
+{
+  "synthetic_lab": [
+    {
+      "engine": "lab",
+      "images": 48,
+      "chars": 2186,
+      "errors": 812,
+      "wordErrors": 63,
+      "words": 257,
+      "retained": 36,
+      "ms": 6576.945042999999,
+      "CER": 0.37145471180237877,
+      "WER": 0.245136186770428,
+      "meanMs": 137.0196883958333
+    },
+    {
+      "engine": "multipass",
+      "images": 48,
+      "chars": 2186,
+      "errors": 845,
+      "wordErrors": 70,
+      "words": 257,
+      "retained": 38,
+      "ms": 11860.371516999985,
+      "CER": 0.3865507776761208,
+      "WER": 0.2723735408560311,
+      "meanMs": 247.09107327083302
+    }
+  ],
+  "synthetic_gated": [
+    {
+      "engine": "gated",
+      "images": 48,
+      "chars": 2186,
+      "errors": 730,
+      "wordErrors": 53,
+      "words": 257,
+      "retained": 38,
+      "ms": 7537.8687230000005,
+      "CER": 0.33394327538883806,
+      "WER": 0.20622568093385213,
+      "meanMs": 157.03893172916668
+    }
+  ],
+  "camera": [
+    {
+      "engine": "lab-0",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-1",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-2",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-3",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-4",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "lab-5",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "multipass-0",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "multipass-1",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "multipass-2",
+      "errors": 144,
+      "chars": 242,
+      "matched": 6,
+      "rows": 11,
+      "CER": 0.5950413223140496
+    },
+    {
+      "engine": "multipass-3",
+      "errors": 114,
+      "chars": 242,
+      "matched": 7,
+      "rows": 11,
+      "CER": 0.47107438016528924
+    },
+    {
+      "engine": "multipass-4",
+      "errors": 88,
+      "chars": 242,
+      "matched": 8,
+      "rows": 11,
+      "CER": 0.36363636363636365
+    },
+    {
+      "engine": "multipass-5",
+      "errors": 69,
+      "chars": 242,
+      "matched": 9,
+      "rows": 11,
+      "CER": 0.28512396694214875
+    },
+    {
+      "engine": "gated-0",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "gated-1",
+      "errors": 163,
+      "chars": 242,
+      "matched": 5,
+      "rows": 11,
+      "CER": 0.6735537190082644
+    },
+    {
+      "engine": "gated-2",
+      "errors": 144,
+      "chars": 242,
+      "matched": 6,
+      "rows": 11,
+      "CER": 0.5950413223140496
+    },
+    {
+      "engine": "gated-3",
+      "errors": 114,
+      "chars": 242,
+      "matched": 7,
+      "rows": 11,
+      "CER": 0.47107438016528924
+    },
+    {
+      "engine": "gated-4",
+      "errors": 88,
+      "chars": 242,
+      "matched": 8,
+      "rows": 11,
+      "CER": 0.36363636363636365
+    },
+    {
+      "engine": "gated-5",
+      "errors": 69,
+      "chars": 242,
+      "matched": 9,
+      "rows": 11,
+      "CER": 0.28512396694214875
+    }
+  ]
+}
