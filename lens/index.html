@@ -246,11 +246,9 @@ function opticalMerit(rec){
 }
 function liveRead(canvas,engine,phase=0){
  const raw=liveMask(canvas,phase),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48),lines=[],pending=[];
- let estimatedGlyphs=0;
  for(const {region,band:b} of layout.rows){
  const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
  const row=extract(mask,w,h,l,top,r,bottom),estimate=estimateGlyphs(row);
- estimatedGlyphs+=estimate;
  const best=fitSeparated(row,engine,true),box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
  pending.push({row,rh,best,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
  }
@@ -267,8 +265,8 @@ function liveRead(canvas,engine,phase=0){
  for(const p of pending){
   estimatedProcessed+=p.estimate;
   if(!p.best)continue;
-  const glyphs=p.best.glyphs||p.best.sana.replace(/\s/g,"").length,unknown=p.best.unknown||0;
-  recognizedGlyphs+=Math.max(0,glyphs-unknown);unknownGlyphs+=unknown;
+  const chars=[...p.best.sana].filter(c=>!(/\s/.test(c)));
+  recognizedGlyphs+=chars.filter(c=>c!=="?").length;unknownGlyphs+=chars.filter(c=>c==="?").length;
   lines.push({...p.best,column:p.column,box:p.box,cameraBox:p.cameraBox});
  }
  return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated,diagnostics:{processed:pending.length,estimatedGlyphs:estimatedProcessed,recognizedGlyphs,unknownGlyphs,ocrLines:lines.length,weakLines:weak.length,threshold:phase%2?"low-contrast":"standard"}}
@@ -473,7 +471,7 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  render();
  const ms=Math.round(performance.now()-begin);
  const count=pageRows.length,d=result.diagnostics||{},matched=readings.reduce((n,r)=>n+r.known,0),total=readings.reduce((n,r)=>n+r.total,0),ratio=total?Math.round(matched/total*100):0;
- const diagnosticText="今回の検出 "+result.detected+"行 / OCR "+result.lines.length+"行 / 推定文字 "+(d.estimatedGlyphs??0)+" / OCR判定文字 "+(d.recognizedGlyphs??0)+" / 不明文字 "+(d.unknownGlyphs??0)+" / 辞書一致 "+ratio+"%（"+matched+"/"+total+"字） / 蓄積 "+count+"行 / "+ms+" ms"+(result.truncated?" / 一部未処理":"");
+ const diagnosticText="今回の検出 "+result.detected+"行 / OCR "+result.lines.length+"行 / 推定文字 "+(d.estimatedGlyphs??0)+" / OCR判定文字 "+(d.recognizedGlyphs??0)+" / 不明文字 "+(d.unknownGlyphs??0)+" / 辞書一致（英字等） "+ratio+"%（"+matched+"/"+total+"字） / 蓄積 "+count+"行 / "+ms+" ms"+(result.truncated?" / 一部未処理":"");
  $("meta").textContent=diagnosticText;$("ocrStats").textContent=diagnosticText;
  status(!fusionReady?"互換モードで読取中 · "+ms+" ms":liveStale&&japanese?"現在未読・翻訳を自動保持中 · "+ms+" ms":accepted.length?"蓄積 "+count+"行 / 検出 "+result.detected+"行 · 辞書 "+ratio+"% · "+ms+" ms":result.detected?"文字を確認中… "+result.detected+"行 · "+ms+" ms":"文字が見つかりません · "+ms+" ms");
  }catch(e){if(liveRunning&&epoch===liveEpoch){previousLive=[];resetFusion();clearLiveOutput();status("自動読取: "+e.message,true)}}finally{busy=false;buttons();if(liveRunning&&epoch===liveEpoch)scheduleLive(180)}
