@@ -1,0 +1,275 @@
+{
+  "new_photos_baselines": [
+    {
+      "engine": "lab2",
+      "images": 3,
+      "chars": 643,
+      "errors": 324,
+      "wordErrors": 49,
+      "words": 97,
+      "retained": 16,
+      "ms": 5118.704456999999,
+      "CER": 0.5038880248833593,
+      "WER": 0.5051546391752577,
+      "meanMs": 1706.2348189999996
+    },
+    {
+      "engine": "lab3",
+      "images": 3,
+      "chars": 643,
+      "errors": 279,
+      "wordErrors": 43,
+      "words": 97,
+      "retained": 18,
+      "ms": 5223.058498,
+      "CER": 0.43390357698289267,
+      "WER": 0.44329896907216493,
+      "meanMs": 1741.0194993333334
+    }
+  ],
+  "new_photos_final": [
+    {
+      "engine": "lab4",
+      "images": 3,
+      "chars": 643,
+      "errors": 30,
+      "wordErrors": 10,
+      "words": 97,
+      "retained": 29,
+      "ms": 6861.6648000000005,
+      "CER": 0.04665629860031104,
+      "WER": 0.10309278350515463,
+      "meanMs": 2287.2216000000003
+    }
+  ],
+  "synthetic_final240": [
+    {
+      "engine": "lab4",
+      "images": 240,
+      "chars": 16385,
+      "errors": 2779,
+      "wordErrors": 334,
+      "words": 2305,
+      "retained": 364,
+      "ms": 45384.130850999994,
+      "CER": 0.16960634726884347,
+      "WER": 0.14490238611713666,
+      "meanMs": 189.10054521249998
+    }
+  ],
+  "synthetic_baseline240": [
+    {
+      "engine": "lab3-final",
+      "images": 240,
+      "chars": 16385,
+      "errors": 2779,
+      "wordErrors": 334,
+      "words": 2305,
+      "retained": 364,
+      "ms": 44378.41095599999,
+      "CER": 0.16960634726884347,
+      "WER": 0.14490238611713666,
+      "meanMs": 184.91004564999997
+    }
+  ],
+  "synthetic_independent120": [
+    {
+      "engine": "lab3",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1287,
+      "wordErrors": 156,
+      "words": 1157,
+      "retained": 185,
+      "ms": 23931.820063000014,
+      "CER": 0.15583000363240102,
+      "WER": 0.1348314606741573,
+      "meanMs": 199.43183385833345
+    },
+    {
+      "engine": "lab4",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1287,
+      "wordErrors": 156,
+      "words": 1157,
+      "retained": 185,
+      "ms": 22782.052202999967,
+      "CER": 0.15583000363240102,
+      "WER": 0.1348314606741573,
+      "meanMs": 189.8504350249997
+    }
+  ],
+  "development_threshold_variants": [
+    {
+      "engine": "t42",
+      "images": 3,
+      "chars": 643,
+      "errors": 72,
+      "wordErrors": 15,
+      "words": 97,
+      "retained": 27,
+      "ms": 7038.718651,
+      "CER": 0.1119751166407465,
+      "WER": 0.15463917525773196,
+      "meanMs": 2346.239550333333
+    },
+    {
+      "engine": "t60",
+      "images": 3,
+      "chars": 643,
+      "errors": 85,
+      "wordErrors": 18,
+      "words": 97,
+      "retained": 27,
+      "ms": 6456.505952,
+      "CER": 0.1321928460342146,
+      "WER": 0.18556701030927836,
+      "meanMs": 2152.168650666667
+    },
+    {
+      "engine": "t68",
+      "images": 3,
+      "chars": 643,
+      "errors": 72,
+      "wordErrors": 15,
+      "words": 97,
+      "retained": 27,
+      "ms": 6606.045686,
+      "CER": 0.1119751166407465,
+      "WER": 0.15463917525773196,
+      "meanMs": 2202.0152286666666
+    },
+    {
+      "engine": "t76",
+      "images": 3,
+      "chars": 643,
+      "errors": 71,
+      "wordErrors": 14,
+      "words": 97,
+      "retained": 27,
+      "ms": 7184.013739999999,
+      "CER": 0.1104199066874028,
+      "WER": 0.14432989690721648,
+      "meanMs": 2394.6712466666663
+    },
+    {
+      "engine": "t84",
+      "images": 3,
+      "chars": 643,
+      "errors": 52,
+      "wordErrors": 11,
+      "words": 97,
+      "retained": 28,
+      "ms": 6593.837769999999,
+      "CER": 0.08087091757387248,
+      "WER": 0.1134020618556701,
+      "meanMs": 2197.945923333333
+    },
+    {
+      "engine": "t95",
+      "images": 3,
+      "chars": 643,
+      "errors": 30,
+      "wordErrors": 9,
+      "words": 97,
+      "retained": 29,
+      "ms": 6495.124434000001,
+      "CER": 0.04665629860031104,
+      "WER": 0.09278350515463918,
+      "meanMs": 2165.0414780000006
+    }
+  ],
+  "development_blur_variants": [
+    {
+      "engine": "blur22",
+      "images": 3,
+      "chars": 643,
+      "errors": 61,
+      "wordErrors": 16,
+      "words": 97,
+      "retained": 28,
+      "ms": 7461.548603,
+      "CER": 0.09486780715396578,
+      "WER": 0.16494845360824742,
+      "meanMs": 2487.182867666667
+    },
+    {
+      "engine": "blur32",
+      "images": 3,
+      "chars": 643,
+      "errors": 30,
+      "wordErrors": 10,
+      "words": 97,
+      "retained": 29,
+      "ms": 6868.4756290000005,
+      "CER": 0.04665629860031104,
+      "WER": 0.10309278350515463,
+      "meanMs": 2289.4918763333335
+    },
+    {
+      "engine": "blur42",
+      "images": 3,
+      "chars": 643,
+      "errors": 51,
+      "wordErrors": 11,
+      "words": 97,
+      "retained": 28,
+      "ms": 6819.276994,
+      "CER": 0.07931570762052877,
+      "WER": 0.1134020618556701,
+      "meanMs": 2273.0923313333333
+    },
+    {
+      "engine": "blur52",
+      "images": 3,
+      "chars": 643,
+      "errors": 52,
+      "wordErrors": 12,
+      "words": 97,
+      "retained": 28,
+      "ms": 6263.024218,
+      "CER": 0.08087091757387248,
+      "WER": 0.12371134020618557,
+      "meanMs": 2087.674739333333
+    }
+  ],
+  "photo_breakdown": [
+    {
+      "page": 16,
+      "column": "right",
+      "chars": 197,
+      "lab3_errors": 42,
+      "lab4_errors": 21,
+      "lab4_rows": 9
+    },
+    {
+      "page": 17,
+      "column": "left",
+      "chars": 227,
+      "lab3_errors": 18,
+      "lab4_errors": 4,
+      "lab4_rows": 10
+    },
+    {
+      "page": 17,
+      "column": "right",
+      "chars": 219,
+      "lab3_errors": 219,
+      "lab4_errors": 5,
+      "lab4_rows": 10
+    }
+  ],
+  "prior_screenshot_body": [
+    {
+      "chars": 242,
+      "errors": 4,
+      "matched": 11
+    },
+    {
+      "chars": 242,
+      "errors": 12,
+      "matched": 11
+    }
+  ]
+}
