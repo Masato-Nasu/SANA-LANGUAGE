@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB3</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB4</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -204,13 +204,14 @@ function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);retu
 
 // Live mode: avoid expensive grid fitting on every video frame.
 function liveMask(canvas,phase=0,recovery=false){
- const pass=recovery?((phase%6)+6)%6:((phase%2)+2)%2,scale=Math.min(pass===3||pass===4?2:pass===5?4:1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
+ const pass=recovery?((phase%6)+6)%6:((phase%2)+2)%2,scale=Math.min(pass===3||pass===4?2:pass===5?(Math.max(canvas.width,canvas.height)>=850?1:4):1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
  c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));
  const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,c.width,c.height);
  const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);
  // Median of RGB channels attenuates some chromatic screen moire without erasing neutral ink.
  for(let i=0,j=0;i<gray.length;i++,j+=4){const a=data[j],b=data[j+1],d=data[j+2];gray[i]=a+b+d-Math.min(a,b,d)-Math.max(a,b,d)}
- const contrast=[22,13,52,22,36,22][pass],ceiling=pass===0?205:pass===1?225:245;const mask=inkMask(gray,w,h,contrast,ceiling);
+ if(pass===5&&Math.max(canvas.width,canvas.height)>=850){const blurred=new Uint8Array(gray);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;blurred[i]=(4*gray[i]+2*(gray[i-w]+gray[i+w]+gray[i-1]+gray[i+1])+gray[i-w-1]+gray[i-w+1]+gray[i+w-1]+gray[i+w+1]+8)>>4;}gray.set(blurred)}
+ const contrast=[22,13,52,22,36,Math.max(canvas.width,canvas.height)>=850?32:22][pass],ceiling=pass===0?205:pass===1?225:245;const mask=inkMask(gray,w,h,contrast,ceiling);
  // Ignore dark screen borders and dense photographic areas, not the light paper text.
  const tile=32;for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){let sum=0,n=0;for(let yy=y;yy<Math.min(h,y+tile);yy+=2)for(let xx=x;xx<Math.min(w,x+tile);xx+=2){sum+=gray[yy*w+xx];n++}if(sum/Math.max(1,n)<105)for(let yy=y;yy<Math.min(h,y+tile);yy++)mask.fill(0,yy*w+x,yy*w+Math.min(w,x+tile))}
  return {mask,w,h};
@@ -391,7 +392,11 @@ function opticalMerit(rec){
  const glyphs=Math.max(1,rec.glyphs||rec.sana.replace(/\s/g,"").length);
  return rec.quality-((rec.unknown||0)/glyphs)*.18;
 }
-function needsOpticalRecovery(detected,diagnostics,readings){const known=readings.reduce((n,r)=>n+r.known,0),total=readings.reduce((n,r)=>n+r.total,0);return detected>=5&&(diagnostics?.estimatedGlyphs||0)>=100&&known/Math.max(1,total)<.65}
+function needsOpticalRecovery(detected,diagnostics,readings){const known=readings.reduce((n,r)=>n+r.known,0),total=readings.reduce((n,r)=>n+r.total,0);const estimate=diagnostics?.estimatedGlyphs||0,lines=diagnostics?.ocrLines??readings.length,recognized=diagnostics?.recognizedGlyphs||0;
+ // Sparse detection may mean horizontal moire merged text bands, not
+ // that the image is blank. Recheck with the stronger optical threshold.
+ if(detected>=1&&estimate>=20&&lines===0)return true;
+ return detected>=5&&estimate>=100&&(known/Math.max(1,total)<.65||Number.isFinite(diagnostics?.ocrLines)&&lines/detected<.85||Number.isFinite(diagnostics?.recognizedGlyphs)&&recognized/estimate<.72)}
 function fineRowAngle(img){
  const {mask,w,h}=img,pts=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x])pts.push([x,y]);
  if(w<h*5||pts.length<30)return 0;
@@ -428,7 +433,7 @@ function liveRead(canvas,engine,phase=0,recovery=false){
   recognizedGlyphs+=chars.filter(c=>c!=="?").length;unknownGlyphs+=chars.filter(c=>c==="?").length;
   lines.push({...p.best,column:p.column,box:p.box,cameraBox:p.cameraBox});
  }
- return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated,diagnostics:{processed:pending.length,estimatedGlyphs:estimatedProcessed,recognizedGlyphs,unknownGlyphs,ocrLines:lines.length,weakLines:weak.length,threshold:["standard","low-contrast","dark-core","2x standard","2x dark-core","4x standard"][recovery?((phase%6)+6)%6:((phase%2)+2)%2]}}
+ return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated,diagnostics:{processed:pending.length,estimatedGlyphs:estimatedProcessed,recognizedGlyphs,unknownGlyphs,ocrLines:lines.length,weakLines:weak.length,threshold:["standard","low-contrast","dark-core","2x standard","2x dark-core",Math.max(canvas.width,canvas.height)>=850?"moire-softened":"4x standard"][recovery?((phase%6)+6)%6:((phase%2)+2)%2]}}
 }
 function stableLines(previous,current,isValid){
  const used=new Set(),out=[];
@@ -873,5 +878,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab3",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab4",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
