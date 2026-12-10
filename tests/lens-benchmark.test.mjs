@@ -40,3 +40,10 @@ const unf=optics.trimFrameInk({mask,w,h});assert.equal(unf.mask[245*w+125],1);as
 const one=new Uint8Array(mask);for(let y=0;y<h;y++)one.fill(0,y*w+w-50,(y+1)*w);
 assert.equal(optics.trimFrameInk({mask:one,w,h}).mask[100*w+15],1,'do not erase a single edge band');
 console.log('PASS: paired ornamental frame removal; preserve interior and lone edge');
+assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:20,total:100}]),true);
+assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,total:100}]),false);
+assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
+assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
+assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
+assert.match(html,/lens-r30-lab2/);
+console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
