@@ -1,0 +1,294 @@
+{
+  "ellipse5-crop-motion": [
+    {
+      "engine": "lab10",
+      "images": 1,
+      "chars": 291,
+      "errors": 22,
+      "retained": 14,
+      "held": 6,
+      "recovered": 3,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.07560137457044673
+    },
+    {
+      "engine": "lab11",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    }
+  ],
+  "ellipse5-scale-motion": [
+    {
+      "engine": "lab10",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 4,
+      "recovered": 2,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    },
+    {
+      "engine": "register",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 4,
+      "recovered": 2,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    },
+    {
+      "engine": "affine",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 3,
+      "recovered": 3,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    }
+  ],
+  "lab11-crop1819": [
+    {
+      "engine": "lab10",
+      "images": 4,
+      "chars": 860,
+      "errors": 137,
+      "retained": 46,
+      "held": 14,
+      "recovered": 29,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.15930232558139534
+    },
+    {
+      "engine": "lab11",
+      "images": 4,
+      "chars": 860,
+      "errors": 11,
+      "retained": 41,
+      "held": 14,
+      "recovered": 25,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.012790697674418604
+    }
+  ],
+  "lab11-crop-low": [
+    {
+      "engine": "lab10",
+      "images": 2,
+      "chars": 512,
+      "errors": 44,
+      "retained": 25,
+      "held": 10,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.0859375
+    },
+    {
+      "engine": "lab11",
+      "images": 2,
+      "chars": 512,
+      "errors": 5,
+      "retained": 23,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.009765625
+    }
+  ],
+  "lab11-scale1819": [
+    {
+      "engine": "lab10",
+      "images": 4,
+      "chars": 860,
+      "errors": 137,
+      "retained": 46,
+      "held": 14,
+      "recovered": 29,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.15930232558139534
+    },
+    {
+      "engine": "register",
+      "images": 4,
+      "chars": 860,
+      "errors": 11,
+      "retained": 41,
+      "held": 14,
+      "recovered": 29,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.012790697674418604
+    },
+    {
+      "engine": "affine",
+      "images": 4,
+      "chars": 860,
+      "errors": 1,
+      "retained": 40,
+      "held": 8,
+      "recovered": 35,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.0011627906976744186
+    }
+  ],
+  "lab11-scale-low": [
+    {
+      "engine": "lab10",
+      "images": 2,
+      "chars": 512,
+      "errors": 44,
+      "retained": 25,
+      "held": 8,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.0859375
+    },
+    {
+      "engine": "register",
+      "images": 2,
+      "chars": 512,
+      "errors": 31,
+      "retained": 24,
+      "held": 8,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.060546875
+    },
+    {
+      "engine": "affine",
+      "images": 2,
+      "chars": 512,
+      "errors": 5,
+      "retained": 23,
+      "held": 6,
+      "recovered": 8,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.009765625
+    }
+  ],
+  "lab11-final-ellipse5": [
+    {
+      "engine": "final",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    }
+  ],
+  "lab11-final-crop1819": [
+    {
+      "engine": "final",
+      "images": 4,
+      "chars": 860,
+      "errors": 1,
+      "retained": 40,
+      "held": 8,
+      "recovered": 31,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.0011627906976744186
+    }
+  ],
+  "lab11-final-scale1819": [
+    {
+      "engine": "final",
+      "images": 4,
+      "chars": 860,
+      "errors": 1,
+      "retained": 40,
+      "held": 8,
+      "recovered": 35,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.0011627906976744186
+    }
+  ],
+  "lab11-final-croplow": [
+    {
+      "engine": "final",
+      "images": 2,
+      "chars": 512,
+      "errors": 5,
+      "retained": 23,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.009765625
+    }
+  ],
+  "lab11-final-scalelow": [
+    {
+      "engine": "final",
+      "images": 2,
+      "chars": 512,
+      "errors": 5,
+      "retained": 23,
+      "held": 6,
+      "recovered": 8,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.009765625
+    }
+  ],
+  "lab11-120": [
+    {
+      "engine": "lab11",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1284,
+      "wordErrors": 153,
+      "words": 1157,
+      "retained": 185,
+      "ms": 25687.46441700001,
+      "CER": 0.1554667635306938,
+      "WER": 0.13223854796888504,
+      "meanMs": 214.06220347500008
+    }
+  ],
+  "lab11-final-240": [
+    {
+      "engine": "final",
+      "images": 240,
+      "chars": 16318,
+      "errors": 2927,
+      "wordErrors": 347,
+      "words": 2292,
+      "retained": 362,
+      "ms": 48426.09893900007,
+      "CER": 0.17937247211668098,
+      "WER": 0.15139616055846422,
+      "meanMs": 201.77541224583362
+    }
+  ]
+}
