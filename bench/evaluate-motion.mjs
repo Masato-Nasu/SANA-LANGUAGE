@@ -32,6 +32,7 @@ for(const arg of args){
   const sample=samples[i];let rows=[],tracks=[],recovery=false,anchor=null,phase=0;const g={left:0,top:0,width:1,height:1};
   for(const [dx,dy] of motion){
    const source=shifted(sample,dx,dy),sig=fingerprint(source),res=root.SanaOptics.liveRead(source,{segMaskOf:x=>masks[x]||0},phase,recovery);
+   if(ui.includes("function selectOpticalRows("))res.lines=c.selectOpticalRows(res.lines);
    const raw=res.lines.map(line=>({line,...c.quickPreview(line.sana)}));
    if(has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,raw))recovery=true}
    const shift=has?local.registerPage(anchor,sig,g,g,rows,raw):(local.compatiblePage(anchor,sig,g,g)?{dx:0,dy:0,matches:0}:null);
@@ -48,6 +49,7 @@ for(const arg of args){
   stats.chars+=truth.length;stats.errors+=ed(truth,pred);stats.retained+=rows.length;stats.images++;
   for(const other of samples.filter(x=>x.page!==sample.page)){
    if(!anchor)continue; const source=shifted(other,0,0),sig=fingerprint(source),res=root.SanaOptics.liveRead(source,{segMaskOf:x=>masks[x]||0},2,true);
+   if(ui.includes("function selectOpticalRows("))res.lines=c.selectOpticalRows(res.lines);
    const raw=res.lines.map(line=>({line,...c.quickPreview(line.sana)}));
    const accept=has?local.registerPage(anchor,sig,g,g,rows,raw):local.compatiblePage(anchor,sig,g,g);
    stats.crossPageChecks++;if(accept)stats.switchedAccepted++;
