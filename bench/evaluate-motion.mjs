@@ -45,8 +45,9 @@ for(const arg of args){
    if(accepted.length&&!anchor)anchor=sig;
    rows=local.dedupePageRows(local.mergePageRows(rows,has?local.alignPageObservations(accepted,shift):accepted).rows);
   }
-  const truth=sample.rows.map(r=>r.text).join(' '),pred=rows.map(r=>r.line.sana).join(' ');
-  stats.chars+=truth.length;stats.errors+=ed(truth,pred);stats.retained+=rows.length;stats.images++;
+  const truth=sample.rows.map(r=>r.text).join(' '),scored=sample.scoreRegion?rows.filter(r=>{const b=r.orderBox||r.line.cameraBox,q=sample.scoreRegion;return b.x>=q.left&&b.x<q.right&&b.y>=q.top&&b.y<q.bottom}):rows,pred=scored.map(r=>r.line.sana).join(' ');
+  if(process.env.TRACE)console.error(JSON.stringify({name,rows:rows.map(r=>({s:r.line.sana,column:r.line.column,box:r.orderBox||r.line.cameraBox})),translation:local.translatePageParagraphs(rows,c.quickPreview)}));
+  stats.chars+=truth.length;stats.errors+=ed(truth,pred);stats.retained+=scored.length;stats.images++;
   for(const other of samples.filter(x=>x.page!==sample.page)){
    if(!anchor)continue; const source=shifted(other,0,0),sig=fingerprint(source),res=root.SanaOptics.liveRead(source,{segMaskOf:x=>masks[x]||0},2,true);
    if(ui.includes("function selectOpticalRows("))res.lines=c.selectOpticalRows(res.lines);
