@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB8</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB9</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -587,7 +587,41 @@ function samePageRow(a,b){
  return strong||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
 }
 function rowMerit(r){const tokens=r.line.sana.trim().split(/\s+/),single=tokens.filter(t=>/^[a-z0-9?]$/i.test(t)).length;return r.known*2+r.ratio*20+r.line.quality*5-(r.line.unknown||0)*1.0-single*2}
-function orderedPageRows(rows){
+function pageGutter(rows){
+ const left=rows.filter(r=>r.line.column===0&&rowBox(r).x+rowBox(r).w/2<.53);
+ const right=rows.filter(r=>r.line.column===1&&rowBox(r).x+rowBox(r).w/2>.47);
+ const sorted=a=>a.slice().sort((a,b)=>a-b),q=(a,f)=>sorted(a)[Math.floor((a.length-1)*f)];
+ if(left.length&&right.length){
+  const ends=sorted(left.map(r=>rowBox(r).x+rowBox(r).w)),starts=sorted(right.map(r=>rowBox(r).x));
+  const l=ends[Math.floor(ends.length*.75)],rr=starts[Math.floor(starts.length*.25)];
+  if(rr-l>-.035)return (l+rr)/2;
+ }
+ // Recover a persistent gutter even if earlier threshold passes assigned
+ // unreliable column labels. Mere paragraph indentation does not qualify.
+ const body=rows.filter(r=>r.line.column!==-1&&r.line.column!==2&&rowBox(r).w>.05);
+ const starts=sorted(body.map(r=>rowBox(r).x));let best=null;
+ for(let i=1;i<starts.length;i++){
+  if(starts[i]-starts[i-1]<.18)continue;
+  const boundary=(starts[i]+starts[i-1])/2,A=body.filter(r=>rowBox(r).x<boundary),B=body.filter(r=>rowBox(r).x>=boundary);
+  if(A.length<2||B.length<2)continue;
+  if(q(B.map(r=>rowBox(r).x),.25)<.65||q(B.map(r=>rowBox(r).w),.5)>.30)continue;
+  const l=q(A.map(r=>rowBox(r).x+rowBox(r).w),.65),rr=q(B.map(r=>rowBox(r).x),.25);
+  if(rr-l<-.035)continue;
+  const ay=A.map(r=>rowBox(r).y),by=B.map(r=>rowBox(r).y);
+  if(Math.min(Math.max(...ay),Math.max(...by))-Math.max(Math.min(...ay),Math.min(...by))<.035)continue;
+  if(!best||starts[i]-starts[i-1]>best.gap)best={split:(l+rr)/2,gap:starts[i]-starts[i-1]};
+ }
+ return best?.split??null;
+}
+function rowColumn(row,split){
+ if(split===null)return 0;
+ const b=rowBox(row),cross=b.x<split-.035&&b.x+b.w>split+.035;
+ if(cross&&row.line.column===-1)return -1;
+ if(cross&&row.line.column===2)return 2;
+ // Classify from the observed start, not a noisy width spanning a gutter.
+ return cross&&row.line.column===0?0:b.x+b.w/2<split?0:1;
+}
+function legacyOrderedPageRows(rows){
  // Infer a physical gutter only when both columns have actually been seen.
  // Do not sort by frame-dependent OCR column numbers alone.
  const left=rows.filter(r=>r.line.column===0&&rowBox(r).x+rowBox(r).w/2<.53);
@@ -607,6 +641,26 @@ function orderedPageRows(rows){
   return b.x+b.w/2<split?0:1;
  };
  return rows.slice().sort((a,b)=>group(a)-group(b)||(rowBox(a).y+rowBox(a).h/2)-(rowBox(b).y+rowBox(b).h/2)||rowBox(a).x-rowBox(b).x);
+}
+function orderedPageRows(rows){
+ const split=pageGutter(rows);
+ if(clippedPageColumn(rows,split)===null)return legacyOrderedPageRows(rows);
+ return rows.slice().sort((a,b)=>rowColumn(a,split)-rowColumn(b,split)||(rowBox(a).y+rowBox(a).h/2)-(rowBox(b).y+rowBox(b).h/2)||rowBox(a).x-rowBox(b).x);
+}
+function clippedPageColumn(rows,split){
+ if(split===null)return null;
+ const left=rows.filter(r=>rowColumn(r,split)===0),right=rows.filter(r=>rowColumn(r,split)===1);
+ if(left.length<3||right.length<3)return null;
+ const med=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+ const widths=a=>a.map(r=>rowBox(r).w);
+ const lw=med(widths(left)),rw=med(widths(right));
+ if(lw<.24||rw>lw*.55)return null;
+ const ends=right.map(r=>rowBox(r).x+rowBox(r).w),end=med(ends);
+ const aligned=ends.filter(e=>Math.abs(e-end)<.035).length;
+ // A narrow adjacent column with a common cutoff is usually a clipped
+ // fragment. Keep the measured rows, but do not translate them as words.
+ if(end>=.94&&aligned>=Math.ceil(right.length*.7))return 1;
+ return null;
 }
 function mergePageRows(previous,current){
  const out=previous.slice(),used=new Set();let retained=0;
@@ -637,13 +691,15 @@ function dedupePageRows(rows){
 }
 function translatePageParagraphs(rows,translate){
  const parts=[];let run=[],prev=null;
+ const split=pageGutter(rows),clipped=clippedPageColumn(rows,split);
  const flush=()=>{if(run.length){parts.push(translate(run.join(" ")).text);run=[]}};
- for(const r of rows){
+ let marked=false;
+ for(const r of orderedPageRows(rows)){
+  if(clipped!==null&&rowColumn(r,split)===clipped){flush();if(!marked){parts.push("［…］（右段の一部が範囲外）");marked=true}prev=null;continue;}
   const b=rowBox(r),p=prev&&rowBox(prev);
   if(p){
-   const sameColumn=Math.abs(b.x-p.x)<.13&&!(prev.line.column===1&&r.line.column===0);
+   const sameColumn=clipped!==null?rowColumn(r,split)===rowColumn(prev,split):Math.abs(b.x-p.x)<.13&&!(prev.line.column===1&&r.line.column===0);
    const gap=b.y-(p.y+p.h);
-   // Do not join across a missing line, a gutter, or a paragraph break.
    if(!sameColumn||gap>Math.max(.015,Math.max(b.h,p.h)*1.15)||gap<-.008){flush();if(sameColumn&&gap>Math.max(.026,Math.max(b.h,p.h)*2.0))parts.push("［…］")}
   }
   run.push(r.line.sana);prev=r;
@@ -991,5 +1047,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab8",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab9",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
