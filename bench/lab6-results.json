@@ -1,0 +1,234 @@
+{
+  "low_motion_baseline_and_unguarded_trial": [
+    {
+      "engine": "lab5",
+      "images": 2,
+      "chars": 512,
+      "errors": 306,
+      "retained": 10,
+      "held": 18,
+      "recovered": 0,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.59765625
+    },
+    {
+      "engine": "visual",
+      "images": 2,
+      "chars": 512,
+      "errors": 28,
+      "retained": 22,
+      "held": 3,
+      "recovered": 7,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.0546875
+    }
+  ],
+  "low_motion_final": [
+    {
+      "engine": "guard",
+      "images": 2,
+      "chars": 512,
+      "errors": 28,
+      "retained": 22,
+      "held": 5,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.0546875
+    }
+  ],
+  "wide_left_fixed": [
+    {
+      "engine": "lab5",
+      "images": 1,
+      "chars": 291,
+      "errors": 22,
+      "wordErrors": 7,
+      "words": 46,
+      "retained": 13,
+      "ms": 1288.734283,
+      "CER": 0.07560137457044673,
+      "WER": 0.15217391304347827,
+      "meanMs": 1288.734283
+    },
+    {
+      "engine": "lab6",
+      "images": 1,
+      "chars": 291,
+      "errors": 8,
+      "wordErrors": 5,
+      "words": 46,
+      "retained": 13,
+      "ms": 1235.264023,
+      "CER": 0.027491408934707903,
+      "WER": 0.10869565217391304,
+      "meanMs": 1235.264023
+    }
+  ],
+  "synthetic120_fixed": [
+    {
+      "engine": "lab5",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1287,
+      "wordErrors": 156,
+      "words": 1157,
+      "retained": 185,
+      "ms": 25239.847484,
+      "CER": 0.15583000363240102,
+      "WER": 0.1348314606741573,
+      "meanMs": 210.3320623666667
+    },
+    {
+      "engine": "gutter",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1287,
+      "wordErrors": 156,
+      "words": 1157,
+      "retained": 185,
+      "ms": 24911.911398000004,
+      "CER": 0.15583000363240102,
+      "WER": 0.1348314606741573,
+      "meanMs": 207.59926165000005
+    }
+  ],
+  "photo1819_fixed": [
+    {
+      "engine": "lab5",
+      "images": 4,
+      "chars": 860,
+      "errors": 92,
+      "wordErrors": 13,
+      "words": 130,
+      "retained": 36,
+      "ms": 5560.745599000001,
+      "CER": 0.10697674418604651,
+      "WER": 0.1,
+      "meanMs": 1390.1863997500002
+    },
+    {
+      "engine": "gutter",
+      "images": 4,
+      "chars": 860,
+      "errors": 92,
+      "wordErrors": 13,
+      "words": 130,
+      "retained": 36,
+      "ms": 5243.174953999998,
+      "CER": 0.10697674418604651,
+      "WER": 0.1,
+      "meanMs": 1310.7937384999996
+    }
+  ],
+  "photo1617_fixed": [
+    {
+      "engine": "lab5",
+      "images": 3,
+      "chars": 643,
+      "errors": 30,
+      "wordErrors": 10,
+      "words": 97,
+      "retained": 29,
+      "ms": 7203.932898,
+      "CER": 0.04665629860031104,
+      "WER": 0.10309278350515463,
+      "meanMs": 2401.310966
+    },
+    {
+      "engine": "gutter",
+      "images": 3,
+      "chars": 643,
+      "errors": 30,
+      "wordErrors": 10,
+      "words": 97,
+      "retained": 29,
+      "ms": 6752.952701,
+      "CER": 0.04665629860031104,
+      "WER": 0.10309278350515463,
+      "meanMs": 2250.9842336666666
+    }
+  ],
+  "photo1819_motion_baseline": [
+    {
+      "engine": "lab5",
+      "images": 4,
+      "chars": 860,
+      "errors": 72,
+      "retained": 37,
+      "held": 7,
+      "recovered": 36,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.08372093023255814
+    },
+    {
+      "engine": "anchor",
+      "images": 4,
+      "chars": 860,
+      "errors": 72,
+      "retained": 37,
+      "held": 0,
+      "recovered": 43,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.08372093023255814
+    }
+  ],
+  "photo1617_motion_baseline": [
+    {
+      "engine": "lab5",
+      "images": 3,
+      "chars": 643,
+      "errors": 71,
+      "retained": 27,
+      "held": 21,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 4,
+      "CER": 0.1104199066874028
+    },
+    {
+      "engine": "visual",
+      "images": 3,
+      "chars": 643,
+      "errors": 71,
+      "retained": 27,
+      "held": 21,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 4,
+      "CER": 0.1104199066874028
+    }
+  ],
+  "photo1819_motion_final": [
+    {
+      "engine": "lab6",
+      "images": 4,
+      "chars": 860,
+      "errors": 72,
+      "retained": 37,
+      "held": 7,
+      "recovered": 36,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.08372093023255814
+    }
+  ],
+  "photo1617_motion_final": [
+    {
+      "engine": "lab6",
+      "images": 3,
+      "chars": 643,
+      "errors": 71,
+      "retained": 27,
+      "held": 21,
+      "recovered": 6,
+      "switchedAccepted": 0,
+      "crossPageChecks": 4,
+      "CER": 0.1104199066874028
+    }
+  ]
+}
