@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab5/);
+assert.match(html,/lens-r30-lab6/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -87,7 +87,9 @@ const moved=Uint8Array.from({length:64*48},(_,i)=>{const x=i%64-2,y=Math.floor(i
 const shift=registration.registerPage(anchor,moved,g,g,previous,current);
 assert.ok(shift&&shift.matches===2);
 assert.ok(Math.abs(shift.dx+2/64)<1e-6&&Math.abs(shift.dy-2/48)<1e-6);
-assert.equal(registration.registerPage(anchor,moved,g,g,previous,[current[0]]),null,'one row is not a page identity');
+assert.equal(registration.pageAlignment(previous,[current[0]]),null,'one row is not a textual page identity');
+const opticalShift=registration.registerPage(anchor,moved,g,g,previous,[current[0]]);
+assert.ok(opticalShift&&opticalShift.matches===0&&opticalShift.d===0,'distinct pixel registration may recover when text is sparse');
 assert.equal(registration.registerPage(anchor,new Uint8Array(64*48).fill(95),g,g,previous,current),null,'matching OCR with mismatching pixels cannot register');
 assert.equal(registration.registerPage(anchor,moved,g,g,previous,current.map(p=>({...p,line:{...p.line,sana:'different text completely'}}))),null);
 const aligned=registration.alignPageObservations(current,shift);
@@ -98,3 +100,15 @@ const tick=html.slice(html.indexOf('async function liveTick('),html.indexOf('fun
 assert.ok(tick.indexOf('liveFrameCount++')<tick.indexOf('if(!shift)'),'optical phase advances even while held');
 assert.ok(tick.indexOf('needsOpticalRecovery')<tick.indexOf('if(!shift)'),'recovery may trigger while held');
 console.log('PASS: shifted page registration, pixel and text guard, position preservation and hold recovery');
+
+// An off-centre gutter can separate a full column from a clipped neighbour.
+const clipped={w:400,h:260,mask:new Uint8Array(400*260)};
+for(let y=25;y<235;y+=20){
+ for(let x=22;x<315;x+=13)for(let yy=y;yy<y+8;yy++)for(let xx=x;xx<x+5;xx++)clipped.mask[yy*400+xx]=1;
+ for(let x=354;x<394;x+=10)for(let yy=y;yy<y+8;yy++)for(let xx=x;xx<x+6;xx++)clipped.mask[yy*400+xx]=1;
+}
+const wideGutter=optics.pageLayout(clipped,true);
+assert.equal(wideGutter.columns,2,'recovery can find off-centre gutter');
+assert.ok(wideGutter.regions.some(r=>r.column===1&&r.offset>310));
+assert.equal(registration.registerPage(new Uint8Array(64*48).fill(30),new Uint8Array(64*48).fill(45),g,g,[],[]),null,'uniform mismatching frames do not register');
+console.log('PASS: off-centre gutter and ambiguous optical registration guard');
