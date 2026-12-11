@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab9/);
+assert.match(html,/lens-r30-lab10/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -125,6 +125,7 @@ assert.equal(chosen.column,1);
 assert.equal(select([{...originalLine,alternatives:[{sana:'unresolved'}]}])[0].sana,originalLine.sana);
 assert.equal(select([{...originalLine,alternatives:[]}])[0].sana,originalLine.sana);
 assert.match(html,/a\.quality>=\.84&&opticalMerit\(a\)>=opticalMerit\(p\.best\)-\.045/);
+assert.match(html,/a\.method==="glyph-model"&&a\.quality>=\.85/);
 assert.match(html,/lastFingerprint=sig;lastFullCheck=now;lastCrop=img/);
 assert.match(html,/showModal\(\);refreshDiagnosticCrop\(\)/);
 assert.match(html,/function clearResults\(\)\{lastCrop=null;refreshDiagnosticCrop\(\)/);
@@ -160,3 +161,26 @@ const fullLeft=L.slice(0,3).map(r=>({...r,line:{...r.line,cameraBox:{...r.line.c
 const fullOutput=ordering.translatePageParagraphs([...fullLeft,...fullRight],s=>({text:s}));
 assert.ok(fullOutput.includes('right fragment')&&!fullOutput.includes('範囲外'));
 console.log('PASS: recover column order without labels, preserve terminal left row, identify clipped right column');
+
+// Learned classifier must preserve all official optical masks on a clean glyph.
+const uniqueMasks=[...new Set(Object.values(masks))];
+for(const bits of uniqueMasks){
+ const g=40,w=60,h=60,mask=new Uint8Array(w*h);
+ for(let k=0;k<6;k++)if(bits&(1<<k)){
+  const [x1,y1,x2,y2]=paths[k].map(x=>x*g/100);
+  for(let i=0;i<=100;i++){const x=10+x1+(x2-x1)*i/100,y=10+y1+(y2-y1)*i/100;for(let yy=Math.floor(y-2);yy<=Math.ceil(y+2);yy++)for(let xx=Math.floor(x-2);xx<=Math.ceil(x+2);xx++)if((xx-x)**2+(yy-y)**2<=4)mask[yy*w+xx]=1;}
+ }
+ let l=w,r=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){l=Math.min(l,x);r=Math.max(r,x+1)}
+ assert.equal(optics.glyphModelPredict(mask,w,l,r,14,46).bits,bits,'official mask '+bits);
+}
+// Reconcile only a measured one-bit difference with high model confidence
+// and a geometric vote at the decision boundary.
+const rawLine={sana:'raro',quality:.93,glyphs:4,evidence:[[7,7,7,4,0,7],[7,7,7,7,7,7],[7,7,7,7,7,7],[7,7,7,7,7,7]]};
+const bitIndex=Math.log2(masks.r^masks.k);
+assert.equal(bitIndex,5);
+rawLine.evidence[0][bitIndex]=5;
+const measured={sana:'karo',quality:.96,glyphs:4,glyphConfidence:[.99,.99,.99,.99]};
+assert.equal(optics.reconcileMeasuredGlyphs(rawLine,measured,engine).sana,'karo');
+assert.equal(optics.reconcileMeasuredGlyphs(rawLine,{...measured,glyphConfidence:[.8,.99,.99,.99]},engine).sana,'raro');
+assert.equal(optics.reconcileMeasuredGlyphs({...rawLine,evidence:[[7,7,7,7,7,7],...rawLine.evidence.slice(1)]},measured,engine).sana,'raro');
+console.log('PASS: all 44 optical masks, measured one-bit reconciliation and uncertainty guard');
