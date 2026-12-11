@@ -1,0 +1,119 @@
+{
+  "notes": "Evaluation-only reference. Source screenshot not distributed. Wide crop excludes heading and incomplete right column in scoring.",
+  "samples": [
+    {
+      "file": "frame.gray",
+      "width": 249,
+      "height": 223,
+      "rows": [
+        {
+          "text": "nmeihero euro la"
+        },
+        {
+          "text": "runatokose tsutafuaro no"
+        },
+        {
+          "text": "ntearo mu kuose. kono niro"
+        },
+        {
+          "text": "ntearo mu nteushoro te"
+        },
+        {
+          "text": "buyose. uhouryoro no"
+        },
+        {
+          "text": "nteushoro kara no rikyoro"
+        },
+        {
+          "text": "no waaro ga iteiro core"
+        },
+        {
+          "text": "ntearo mu rumetsuase. sono"
+        },
+        {
+          "text": "waaro ga tsutafuaro no"
+        },
+        {
+          "text": "nteushoro no maro no"
+        },
+        {
+          "text": "rikyoro yori idaaro"
+        },
+        {
+          "text": "rukekiase-veka nedaro ga"
+        },
+        {
+          "text": "rurewaraase."
+        }
+      ],
+      "page": 11,
+      "crop": [
+        211,
+        713,
+        460,
+        936
+      ],
+      "source": "1000025492.png"
+    },
+    {
+      "file": "frame.gray",
+      "width": 350,
+      "height": 306,
+      "rows": [
+        {
+          "text": "nmeihero euro la"
+        },
+        {
+          "text": "runatokose tsutafuaro no"
+        },
+        {
+          "text": "ntearo mu kuose. kono niro"
+        },
+        {
+          "text": "ntearo mu nteushoro te"
+        },
+        {
+          "text": "buyose. uhouryoro no"
+        },
+        {
+          "text": "nteushoro kara no rikyoro"
+        },
+        {
+          "text": "no waaro ga iteiro core"
+        },
+        {
+          "text": "ntearo mu rumetsuase. sono"
+        },
+        {
+          "text": "waaro ga tsutafuaro no"
+        },
+        {
+          "text": "nteushoro no maro no"
+        },
+        {
+          "text": "rikyoro yori idaaro"
+        },
+        {
+          "text": "rukekiase-veka nedaro ga"
+        },
+        {
+          "text": "rurewaraase."
+        }
+      ],
+      "page": 11,
+      "crop": [
+        169,
+        672,
+        519,
+        978
+      ],
+      "scoreRegion": {
+        "left": 0,
+        "right": 0.66,
+        "top": 0.12,
+        "bottom": 0.87
+      },
+      "source": "1000025492.png"
+    }
+  ]
+}
