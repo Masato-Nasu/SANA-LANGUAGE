@@ -1,0 +1,157 @@
+{
+  "notes": "Optical reference only. Crops from user-supplied screenshots. Page 11 reference from public SVG geometry; no screenshot or reference text used by runtime. Wide crop scores only the visible complete left body column.",
+  "motion_samples": [
+    {
+      "file": "ellipse-screenshot.gray",
+      "width": 236,
+      "height": 210,
+      "rows": [
+        {
+          "text": "nmeihero euro la"
+        },
+        {
+          "text": "runatokose tsutafuaro no"
+        },
+        {
+          "text": "ntearo mu kuose. kono niro"
+        },
+        {
+          "text": "ntearo mu nteushoro te"
+        },
+        {
+          "text": "buyose. uhouryoro no"
+        },
+        {
+          "text": "nteushoro kara no rikyoro"
+        },
+        {
+          "text": "no waaro ga iteiro core"
+        },
+        {
+          "text": "ntearo mu rumetsuase. sono"
+        },
+        {
+          "text": "waaro ga tsutafuaro no"
+        },
+        {
+          "text": "nteushoro no maro no"
+        },
+        {
+          "text": "rikyoro yori idaaro"
+        },
+        {
+          "text": "rukekiase-veka nedaro ga"
+        },
+        {
+          "text": "rurewaraase."
+        }
+      ],
+      "page": 11,
+      "crop": [
+        216,
+        632,
+        452,
+        842
+      ]
+    },
+    {
+      "file": "flower-screenshot.gray",
+      "width": 227,
+      "height": 172,
+      "rows": [
+        {
+          "text": "naharo na tsubukushoro ga"
+        },
+        {
+          "text": "shishuaro mu rukutsuse"
+        },
+        {
+          "text": "fatameno nkakiiro core."
+        },
+        {
+          "text": "naharo la na mazamasaali"
+        },
+        {
+          "text": "adna chitakaro ya roiro ga"
+        },
+        {
+          "text": "ruase."
+        },
+        {
+          "text": "ioli-vani no naharo la na"
+        },
+        {
+          "text": "naharo rabiro ga"
+        },
+        {
+          "text": "ruase-vami, wagachiuro la"
+        },
+        {
+          "text": "nfukaro mu rukutsuse"
+        }
+      ],
+      "page": 19
+    }
+  ],
+  "wide_samples": [
+    {
+      "file": "frame.gray",
+      "width": 358,
+      "height": 269,
+      "rows": [
+        {
+          "text": "nmeihero euro la"
+        },
+        {
+          "text": "runatokose tsutafuaro no"
+        },
+        {
+          "text": "ntearo mu kuose. kono niro"
+        },
+        {
+          "text": "ntearo mu nteushoro te"
+        },
+        {
+          "text": "buyose. uhouryoro no"
+        },
+        {
+          "text": "nteushoro kara no rikyoro"
+        },
+        {
+          "text": "no waaro ga iteiro core"
+        },
+        {
+          "text": "ntearo mu rumetsuase. sono"
+        },
+        {
+          "text": "waaro ga tsutafuaro no"
+        },
+        {
+          "text": "nteushoro no maro no"
+        },
+        {
+          "text": "rikyoro yori idaaro"
+        },
+        {
+          "text": "rukekiase-veka nedaro ga"
+        },
+        {
+          "text": "rurewaraase."
+        }
+      ],
+      "page": 11,
+      "crop": [
+        173,
+        591,
+        531,
+        860
+      ],
+      "scoreRegion": {
+        "left": 0,
+        "right": 0.6,
+        "top": 0.12,
+        "bottom": 1
+      }
+    }
+  ]
+}
