@@ -71,7 +71,7 @@ assert.match(html,/SanaOptics\.version===30/);
 console.log('PASS: whole page layout, two columns, reading order, single column fallback');
 
 const mergeCtx=vm.createContext({});
-vm.runInContext(html.slice(html.indexOf('function pageDistance('),html.indexOf('async function liveTick(')),mergeCtx);
+vm.runInContext(html.slice(html.indexOf('function pageDistance('),html.indexOf('async function liveTick('))+html.slice(html.indexOf('function readingSimilarity('),html.indexOf('function readingScore(')),mergeCtx);
 const row=(col,y,known=8,quality=.9)=>({line:{column:col,cameraBox:{x:col*.5+.05,y,w:.4,h:.025},quality,unknown:0,sana:'test'},text:'テスト',known,ratio:.8});
 let merged=mergeCtx.mergePageRows([row(0,.1),row(0,.2)],[row(0,.1,2),row(1,.1)]);
 assert.equal(merged.rows.length,3,'retain previous row and add other column');
