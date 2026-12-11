@@ -1,0 +1,131 @@
+{
+  "lab10-combined-120": [
+    {
+      "engine": "combined",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1284,
+      "wordErrors": 153,
+      "words": 1157,
+      "retained": 185,
+      "ms": 27233.57670400001,
+      "CER": 0.1554667635306938,
+      "WER": 0.13223854796888504,
+      "meanMs": 226.9464725333334
+    }
+  ],
+  "lab10-combined-1819": [
+    {
+      "engine": "combined",
+      "images": 4,
+      "chars": 860,
+      "errors": 51,
+      "wordErrors": 10,
+      "words": 130,
+      "retained": 38,
+      "ms": 6492.794349000001,
+      "CER": 0.05930232558139535,
+      "WER": 0.07692307692307693,
+      "meanMs": 1623.1985872500002
+    }
+  ],
+  "lab10-combined-1617": [
+    {
+      "engine": "combined",
+      "images": 3,
+      "chars": 643,
+      "errors": 26,
+      "wordErrors": 7,
+      "words": 97,
+      "retained": 29,
+      "ms": 7970.285566999999,
+      "CER": 0.04043545878693624,
+      "WER": 0.07216494845360824,
+      "meanMs": 2656.761855666666
+    }
+  ],
+  "lab10-combined-lowmotion": [
+    {
+      "engine": "combined",
+      "images": 2,
+      "chars": 512,
+      "errors": 27,
+      "retained": 22,
+      "held": 4,
+      "recovered": 8,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.052734375
+    }
+  ],
+  "lab10-combined-latest": [
+    {
+      "engine": "combined",
+      "images": 1,
+      "chars": 291,
+      "errors": 3,
+      "retained": 13,
+      "held": 5,
+      "recovered": 0,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.010309278350515464
+    }
+  ],
+  "lab10-ellipse4-wide": [
+    {
+      "engine": "lab9",
+      "images": 1,
+      "chars": 291,
+      "errors": 3,
+      "wordErrors": 3,
+      "words": 46,
+      "retained": 13,
+      "ms": 1629.262684,
+      "CER": 0.010309278350515464,
+      "WER": 0.06521739130434782,
+      "meanMs": 1629.262684
+    },
+    {
+      "engine": "fusion",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "wordErrors": 2,
+      "words": 46,
+      "retained": 13,
+      "ms": 1535.346559,
+      "CER": 0.006872852233676976,
+      "WER": 0.043478260869565216,
+      "meanMs": 1535.346559
+    }
+  ],
+  "lab10-flower-screenshot": [
+    {
+      "engine": "lab9",
+      "images": 1,
+      "chars": 221,
+      "errors": 6,
+      "wordErrors": 4,
+      "words": 34,
+      "retained": 10,
+      "ms": 781.5002100000002,
+      "CER": 0.027149321266968326,
+      "WER": 0.11764705882352941,
+      "meanMs": 781.5002100000002
+    },
+    {
+      "engine": "fusion",
+      "images": 1,
+      "chars": 221,
+      "errors": 2,
+      "wordErrors": 2,
+      "words": 34,
+      "retained": 10,
+      "ms": 928.359447,
+      "CER": 0.00904977375565611,
+      "WER": 0.058823529411764705,
+      "meanMs": 928.359447
+    }
+  ]
+}
