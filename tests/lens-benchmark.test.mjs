@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab13/);
+assert.match(html,/lens-r30-lab14/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -244,3 +244,28 @@ assert.equal(geometry.dedupePageRows([...established,weak]).length,3);
 assert.equal(geometry.dedupePageRows([...established,{...weak,framesSeen:[2]}]).length,4);
 assert.equal(geometry.dedupePageRows([...established,{...weak,line:{...weak.line,cameraBox:{...weak.line.cameraBox,y:.75}}}]).length,4);
 console.log('PASS: measured candidate voting, isolated collision, real adjacent and distant lines');
+
+// A preceding column cropped at the left edge has short suffixes aligned
+// with the body. A single indented block has no preceding edge evidence.
+const insetFixture={w:400,h:270,mask:new Uint8Array(400*270)};
+for(let i=0;i<9;i++){
+ const top=20+i*24;
+ for(let y=top;y<top+11;y++)for(let x=105;x<350;x+=15)
+  insetFixture.mask.fill(1,y*400+x,y*400+x+8);
+}
+assert.equal(optics.pageLayout(insetFixture,false,true).regions[0].offset,0);
+for(let i=0;i<9;i++){
+ const top=20+i*24;
+ for(let y=top;y<top+11;y++)insetFixture.mask.fill(1,y*400,y*400+55-i);
+}
+const insetLayout=optics.pageLayout(insetFixture,false,true);
+assert.ok(insetLayout.regions[0].inset&&insetLayout.regions[0].offset>55);
+const terminal=(y,id,slot)=>{
+ const row=observed(y,id,'buyose.');
+ row.line.slot=slot;
+ return row;
+};
+assert.equal(geometry.dedupePageRows([terminal(.8,1,3),terminal(.834,2,3)]).length,1);
+assert.equal(geometry.dedupePageRows([terminal(.8,1,3),terminal(.834,2,4)]).length,2);
+assert.equal(geometry.dedupePageRows([terminal(.8,1,3),terminal(.834,1,3)]).length,2);
+console.log('PASS: clipped left column, indentation, repeated short lines and paragraph positions');

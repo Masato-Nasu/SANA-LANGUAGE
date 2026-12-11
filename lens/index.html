@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB13</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB14</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -119,10 +119,46 @@ function paragraphBands(img){
 }
 // Layout detection: remove long page rules, then find a persistent low-ink gutter.
 // Keep actual glyph pixels; only near-continuous rules are removed.
+// Locate an inset main column from repeated line starts after a gutter.
+// A cut-off preceding column has ink reaching the left image boundary.
+function insetBody(img){
+ const {mask,w,h}=img;
+ if(h<w*.36||w<160)return null;
+ const bands=paragraphBands(img);
+ if(bands.length<6)return null;
+ const gh=med(bands.map(b=>b.bottom-b.top));
+ const votes=[];
+ for(const b of bands){
+  const cols=new Uint16Array(w);
+  for(let y=b.top;y<b.bottom;y++)for(let x=b.l;x<b.r;x++)cols[x]+=mask[y*w+x];
+  const runsX=runs(Uint8Array.from(cols,n=>Number(n>=Math.max(1,gh*.10))),2);
+  let last=0;
+  for(const [l,r] of runsX){
+   if(l>w*.12&&l<w*.39&&l-last>gh*.68&&b.r-l>gh*4)
+    votes.push({l,b,edge:b.l<w*.06&&last>0});
+   last=r;
+  }
+ }
+ let best=[];
+ for(const v of votes){
+  const group=votes.filter(z=>Math.abs(z.l-v.l)<gh*.55);
+  if(group.length>best.length&&group.filter(z=>z.edge).length>=3)best=group;
+ }
+ if(best.length<Math.max(5,bands.length*.4))return null;
+ const left=Math.floor(med(best.map(v=>v.l))-gh*.72);
+ const first=best.find((v,i)=>best.slice(i+1).some(z=>z.b.top-v.b.top<gh*2.9&&z.b.top>v.b.top));
+ if(!first)return null;
+ const top=first.b.top;
+ const body=extract(mask,w,h,left,0,w,h);
+ // A header crossing the crop edge is unreadable as a complete line.
+ for(const b of bands)if(b.bottom<top)body.mask.fill(0,b.top*body.w,b.bottom*body.w);
+ return {columns:1,regions:[{img:body,inset:true,offset:left,top:0,column:0}]};
+}
 function pageLayout(original,recovery=false,checkEdge=false){
  const {w,h}=original,mask=new Uint8Array(original.mask),img={mask,w,h};
  for(let y=0;y<h;y++){let n=0;for(let x=0;x<w;x++)n+=mask[y*w+x];if(n>w*.72)mask.fill(0,y*w,(y+1)*w)}
  for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++)n+=mask[y*w+x];if(n>h*.62)for(let y=0;y<h;y++)mask[y*w+x]=0}
+ if(checkEdge){const inset=insetBody(img);if(inset)return inset;}
  const counts=new Float64Array(w);for(let y=Math.floor(h*.14);y<Math.ceil(h*.86);y++)for(let x=0;x<w;x++)counts[x]+=mask[y*w+x];
  const smooth=new Float64Array(w),radius=Math.max(2,Math.round(w*.007));
  for(let x=0;x<w;x++){let n=0,k=0;for(let j=Math.max(0,x-radius);j<=Math.min(w-1,x+radius);j++){n+=counts[j];k++}smooth[x]=n/k}
@@ -242,7 +278,14 @@ function liveMask(canvas,phase=0,recovery=false){
  // to suppress display moire and vary the pixel grid independently of zoom.
  const size=Math.max(canvas.width,canvas.height);
  const reduce=size>=900&&canvas.height>=size*.42&&phase%6===5;
- const pass=reduce?2:recovery?((phase%6)+6)%6:((phase%2)+2)%2,scale=reduce?660/size:Math.min(pass===3||pass===4?2:pass===5?(Math.max(canvas.width,canvas.height)>=850?1:4):1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
+ // Vary the sampling lattice on small inset-column images. A fractional
+ // scale reduces aliasing at repeated pixel boundaries on display captures.
+ let zoom=4;
+ if(recovery&&phase%12===5&&size<480&&canvas.height>size*.4){
+  const probe=liveMask(canvas,0,false);
+  if(insetBody(probe))zoom=3.5;
+ }
+ const pass=reduce?2:recovery?((phase%6)+6)%6:((phase%2)+2)%2,scale=reduce?660/size:Math.min(pass===3||pass===4?2:pass===5?(Math.max(canvas.width,canvas.height)>=850?1:zoom):1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
  c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));
  const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,c.width,c.height);
  const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);
@@ -508,6 +551,21 @@ function reconcileMeasuredGlyphs(base,learned,engine){
 }
 function liveRead(canvas,engine,phase=0,recovery=false){
  const input=liveMask(canvas,phase,recovery),raw=trimFrameInk(input),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48,recovery,true),lines=[],pending=[];
+ // The spacing around a paragraph break is invariant to crop translation.
+ // Use it only when the frame has a single unambiguous wide gap.
+ if(layout.rows.length>=7&&layout.rows[0].region.inset){
+  const center=r=>(r.band.top+r.band.bottom)/2;
+  const gaps=layout.rows.slice(1).map((r,i)=>center(r)-center(layout.rows[i]));
+  const pitch=med(gaps),wide=gaps.filter(g=>g>pitch*1.48);
+  if(wide.length===1&&wide[0]<pitch*2.65){
+   const split=gaps.indexOf(wide[0])+1;
+   for(const [i,r] of layout.rows.entries()){
+    const side=i<split?-1:1;
+    const distance=Math.abs(center(r)-center(layout.rows[side<0?split-1:split]))/pitch;
+    if(Math.abs(distance-Math.round(distance))<.28)r.band.slot=side*(Math.round(distance)+1);
+   }
+  }
+ }
  for(const {region,band:b} of layout.rows){
  const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
  let row=extract(mask,w,h,l,top,r,bottom),cut=null;
@@ -527,13 +585,13 @@ function liveRead(canvas,engine,phase=0,recovery=false){
   if(reads.every(p=>p&&p.quality>=.84)){
    const [u,v]=reads,box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
    const best={sana:u.sana+" ?"+v.sana,quality:Math.min(u.quality,v.quality),glyphs:u.glyphs+v.glyphs+1,unknown:u.unknown+v.unknown+1,method:"occlusion"};
-   pending.push({row,rh,best,alternatives:[],estimate:best.glyphs,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)});
+   pending.push({slot:b.slot,row,rh,best,alternatives:[],estimate:best.glyphs,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)});
   }
   continue;
  }
  if(recovery||phase%6===5){const localAngle=fineRowAngle(row);if(localAngle)row=deskew(row,localAngle)}const estimate=estimateGlyphs(row);
  let best=fitSeparated(row,engine,true);const alternatives=[best];const pitchFit=fitPitchWords(row,engine);if(pitchFit&&(!best||pitchFit.glyphs>=best.glyphs*.9&&opticalMerit(pitchFit)>opticalMerit(best)+.002))best=pitchFit;const silhouette=fitSilhouette(row,engine);const learned=recovery&&(!best||best.quality<.97)?fitMLGlyphs(row,engine):null;alternatives.push(pitchFit,silhouette,learned);if(!best&&learned&&learned.quality>=.86)best=learned;else if(best&&learned){const reconciled=reconcileMeasuredGlyphs(best,learned,engine);if(reconciled!==best){alternatives.push(best);best=reconciled}}if(silhouette&&silhouette.quality>=.78&&(!best||silhouette.glyphs>=best.glyphs&&silhouette.quality>=.82))best=silhouette;const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
- pending.push({row,rh,best,alternatives,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
+ pending.push({slot:b.slot,row,rh,best,alternatives,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
  }
  // Limit expensive grid recovery to a rotating subset of weak lines.
  const weak=pending.filter(p=>!p.best||p.best.quality<.91||p.best.unknown||p.best.glyphs<p.estimate*.75);
@@ -551,7 +609,7 @@ function liveRead(canvas,engine,phase=0,recovery=false){
   const chars=[...p.best.sana].filter(c=>!(/\s/.test(c)));
   recognizedGlyphs+=chars.filter(c=>c!=="?").length;unknownGlyphs+=chars.filter(c=>c==="?").length;
   const alternatives=p.alternatives.filter(a=>a&&a.sana!==p.best.sana&&(a.quality>=.84&&opticalMerit(a)>=opticalMerit(p.best)-.045||a.method==="glyph-model"&&a.quality>=.85)&&a.glyphs>=p.best.glyphs*.85&&a.glyphs<=p.best.glyphs*1.15);
-  lines.push({...p.best,alternatives,column:p.column,box:p.box,cameraBox:p.cameraBox});
+  lines.push({...p.best,slot:p.slot,alternatives,column:p.column,box:p.box,cameraBox:p.cameraBox});
  }
  return {lines,angle,detected:layout.detected,columns:layout.columns,truncated:layout.truncated,diagnostics:{processed:pending.length,estimatedGlyphs:estimatedProcessed,recognizedGlyphs,unknownGlyphs,ocrLines:lines.length,weakLines:weak.length,threshold:["standard","low-contrast","dark-core","2x standard","2x dark-core",Math.max(canvas.width,canvas.height)>=850?"moire-softened":"4x standard"][recovery?((phase%6)+6)%6:((phase%2)+2)%2]}}
 }
@@ -685,7 +743,7 @@ function selectOpticalRows(lines){
   for(const a of alternatives){
    const q=quickPreview(a.sana);
    if(q.ratio<.68||q.known<read.known+3||q.ratio<read.ratio+.10)continue;
-   winner={...a,column:base.column,box:base.box,cameraBox:base.cameraBox};read=q;
+   winner={...a,slot:base.slot,column:base.column,box:base.box,cameraBox:base.cameraBox};read=q;
   }
   return winner;
  });
@@ -709,6 +767,12 @@ function nearDuplicateRow(a,b){
  const cy=Math.abs(x.y+x.h/2-y.y-y.h/2),overlap=Math.min(x.x+x.w,y.x+y.w)-Math.max(x.x,y.x),narrow=Math.min(x.w,y.w);
  if(cy>Math.min(.047,Math.max(.018,Math.max(x.h,y.h)*1.35))||overlap<narrow*.70||Math.abs(x.x-y.x)>.12)return false;
  const norm=t=>t.toLowerCase().replace(/[^a-z0-9]/g,""),u=norm(a.line.sana),v=norm(b.line.sana),min=Math.min(u.length,v.length),max=Math.max(u.length,v.length);
+ // Short terminal lines have fewer trigrams. Allow an exact measured
+ // match, including an isolated trailing OCR artifact, only across frames.
+ const clean=s=>s.trim().toLowerCase().replace(/([.!])\s+[0-9?]$/,"$1");
+ if(min>=5&&min<12&&clean(a.line.sana)===clean(b.line.sana)&&
+    Math.abs(x.x-y.x)<.055&&narrow>=Math.max(x.w,y.w)*.65&&
+    cy<=Math.max(x.h,y.h)*1.18)return true;
  if(min<8||min/max<.55)return false;
  const digits=t=>(t.match(/\d+/g)||[]).join("|");if(digits(u)!==digits(v)&&digits(u)&&digits(v))return false;
  const contains=u.includes(v)||v.includes(u);
@@ -721,6 +785,7 @@ function samePageRow(a,b){
  const narrow=Math.min(x.w,y.w),wide=Math.max(x.w,y.w),short=Math.min(x.h,y.h);
  // Strong geometric overlap identifies the same physical row even if a
  // different threshold shifts its left edge and yields quite different OCR.
+ if(a.line.slot&&b.line.slot&&cy<Math.max(x.h,y.h)*1.8&&Math.abs(x.x-y.x)<.075&&overlap>narrow*.65)return a.line.slot===b.line.slot;
  const strong=cy<=short*.52&&overlap>=narrow*.80&&narrow>=wide*.45;
  const sameText=readingSimilarity(a.line.sana,b.line.sana)>=.86||a.line.sana===b.line.sana&&a.line.sana.length>=8;
  const textAligned=sameText&&cy<=Math.max(.009,short*.95)&&overlap>=narrow*.72&&narrow>=wide*.55;
@@ -830,6 +895,55 @@ function refinePageRows(previous,current){
 }
 // Rank whole measured readings. An isolated rich dictionary hit must
 // not win forever when subsequent frames consistently read another row.
+// Compare measured glyphs only at fixed word boundaries. Adjacent rows
+// and differently segmented readings are never spliced together.
+function insetConsensus(winner,recent){
+ const text=winner.line.sana;
+ const slots=recent.map(r=>r.line.slot).filter(Boolean);
+ const slot=winner.line.slot||slots.find(x=>slots.filter(y=>x===y).length>=3);
+ if(!slot||winner.clipped||typeof quickPreview!=="function")return winner;
+ const aligned=recent.filter(({line,clipped})=>{
+  if(clipped||line.slot&&line.slot!==slot||line.sana.length!==text.length)return false;
+  let changes=0;
+  for(let i=0;i<text.length;i++){
+   if((text[i]===" ")!==(line.sana[i]===" "))return false;
+   if(text[i]!==line.sana[i])changes++;
+  }
+  return changes<=Math.max(1,text.length*.21);
+ });
+ if(aligned.length<5)return winner;
+ const chars=[...text];
+ for(let i=0;i<chars.length;i++){
+  if(!/[a-z]/.test(chars[i]))continue;
+  const ballot=new Map();
+  for(const {line} of aligned){
+   const ch=line.sana[i];if(!/[a-z]/.test(ch))continue;
+   const v=ballot.get(ch)||{count:0,score:0,model:0};
+   const model=line.method==="glyph-model"||line.method==="optical-reconciled";
+   v.count++;v.score+=model?2:1;if(model)v.model++;
+   ballot.set(ch,v);
+  }
+  const ranked=[...ballot].sort((a,b)=>b[1].score-a[1].score);
+  if(ranked.length<2)continue;
+  const [ch,v]=ranked[0];
+  if(v.model&&v.count>=3&&v.score>=ranked[1][1].score+2)chars[i]=ch;
+ }
+ const sana=chars.join("");
+ if(sana===text)return winner;
+ const preview=quickPreview(sana);
+ if(preview.ratio<winner.ratio){
+  // Reject a joint vote that damages the reading. Consider only a single
+  // measured change if it has independent support and preserves coverage.
+  const options=[];
+  for(let i=0;i<text.length;i++)if(chars[i]!==text[i]){
+   const variant=text.slice(0,i)+chars[i]+text.slice(i+1);
+   const q=quickPreview(variant);
+   if(q.ratio>=winner.ratio)options.push({...winner,...q,line:{...winner.line,sana:variant,evidence:undefined,method:"aligned-vote"}});
+  }
+  return options.length===1?options[0]:winner;
+ }
+ return {...winner,...preview,line:{...winner.line,sana,evidence:undefined,method:"aligned-vote"}};
+}
 function electObservation(track,row){
  const vote=r=>({line:r.line,ratio:r.ratio,known:r.known,total:r.total,text:r.text,clipped:r.clipped});
  const recent=[...(track.recent||[vote(track)]),vote(row)].slice(-12);
@@ -838,10 +952,12 @@ function electObservation(track,row){
  if(recent.length>=7){
   const support=r=>recent.filter(q=>q.line.sana===r.line.sana).length;
   const rank=r=>rowMerit(r)+Math.min(5,support(r))*5;
+  const full=recent.some(r=>r.ratio===1&&r.line.quality>=.90);
   for(const r of recent){
-   if(!r.clipped&&r.ratio>=.68&&support(r)>=2&&rank(r)>rank(winner))winner=r;
+   if((!full||r.ratio===1)&&!r.clipped&&r.ratio>=.68&&support(r)>=2&&rank(r)>rank(winner))winner=r;
   }
  }
+ winner=insetConsensus(winner,recent);
  return {...best,...vote(winner),recent,orderBox:rowBox(track)};
 }
 function mergePageRows(previous,current){
@@ -878,6 +994,10 @@ function dedupePageRows(rows){
    const b=rowBox(q),dy=Math.abs(a.y+a.h/2-b.y-b.h/2);
    const overlap=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
    const narrow=Math.min(a.w,b.w),wide=Math.max(a.w,b.w),short=Math.min(a.h,b.h);
+   if(r.line.slot&&q.line.slot&&dy<Math.max(a.h,b.h)*1.8&&Math.abs(a.x-b.x)<.075&&overlap>narrow*.65){
+    if(frameMembership(r).some(id=>frameMembership(q).includes(id)))return false;
+    return r.line.slot===q.line.slot;
+   }
    const sameGeometry=dy<=short*.52&&overlap>=narrow*.80&&narrow>=wide*.45;
    if(frameMembership(r).some(id=>frameMembership(q).includes(id)))return false;
    return sameGeometry||nearDuplicateRow(r,q)||(dy<=Math.max(.009,short*.95)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
@@ -1294,5 +1414,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab13",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab14",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
