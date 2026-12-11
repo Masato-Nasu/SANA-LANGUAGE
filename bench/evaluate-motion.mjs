@@ -37,9 +37,9 @@ for(const arg of args){
    if(has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,raw))recovery=true}
    const shift=has?local.registerPage(anchor,sig,g,g,rows,raw):(local.compatiblePage(anchor,sig,g,g)?{dx:0,dy:0,matches:0}:null);
    if(!shift){stats.held++;tracks=[];continue}if(shift.matches)stats.recovered++;
-   if(Math.abs(shift.dx)>.015||Math.abs(shift.dy)>.012)tracks=[];
+   if(Math.abs(shift.dx)>.015||Math.abs(shift.dy)>.012||Math.abs((shift.sx||1)-1)>.02||Math.abs((shift.sy||1)-1)>.02)tracks=[];
    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
-   const read=fused.lines.map(line=>({line,...c.quickPreview(line.sana)}));
+   const read0=fused.lines.map(line=>({line,...c.quickPreview(line.sana)})),read=local.markClippedObservations?local.markClippedObservations(read0):read0;
    if(!has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,read))recovery=true}
    const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
    if(accepted.length&&!anchor)anchor=sig;
