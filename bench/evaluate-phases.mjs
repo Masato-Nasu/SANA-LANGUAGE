@@ -32,8 +32,9 @@ for(const arg of args){
    pageRows=c.dedupePageRows(c.mergePageRows(pageRows,accepted).rows);
    if(process.env.TRACE)console.error(JSON.stringify({engine:name+"-"+phase,lines:pageRows.map(r=>({...r.line,box:r.orderBox||r.line.cameraBox,known:r.known})),translation:c.translatePageParagraphs(pageRows,c.quickPreview)}));
   }
-  const pred=pageRows.map(r=>r.line.sana).join(' '),truth=sample.rows.map(r=>r.text).join(' ');
-  stats.images++;stats.chars+=truth.length;stats.errors+=ed(truth,pred);stats.words+=truth.split(/\s+/).length;stats.wordErrors+=ed(truth.split(/\s+/),pred?pred.split(/\s+/):[]);stats.retained+=pageRows.length;stats.ms+=performance.now()-start;
+  const scored=sample.scoreRegion?pageRows.filter(r=>{const b=r.orderBox||r.line.cameraBox,reg=sample.scoreRegion;return b.x>=reg.left&&b.x<reg.right&&b.y>=reg.top&&b.y<reg.bottom}):pageRows;
+  const pred=scored.map(r=>r.line.sana).join(' '),truth=sample.rows.map(r=>r.text).join(' ');
+  stats.images++;stats.chars+=truth.length;stats.errors+=ed(truth,pred);stats.words+=truth.split(/\s+/).length;stats.wordErrors+=ed(truth.split(/\s+/),pred?pred.split(/\s+/):[]);stats.retained+=scored.length;stats.ms+=performance.now()-start;
  }
  console.log(JSON.stringify({engine:name,...stats,CER:stats.errors/stats.chars,WER:stats.wordErrors/stats.words,meanMs:stats.ms/stats.images}))
 }
