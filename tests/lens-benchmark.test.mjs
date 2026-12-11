@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab6/);
+assert.match(html,/lens-r30-lab7/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -112,3 +112,20 @@ assert.equal(wideGutter.columns,2,'recovery can find off-centre gutter');
 assert.ok(wideGutter.regions.some(r=>r.column===1&&r.offset>310));
 assert.equal(registration.registerPage(new Uint8Array(64*48).fill(30),new Uint8Array(64*48).fill(45),g,g,[],[]),null,'uniform mismatching frames do not register');
 console.log('PASS: off-centre gutter and ambiguous optical registration guard');
+
+// Compare only optically generated alternatives; never manufacture text.
+const selectSource=html.slice(html.indexOf('function selectOpticalRows('),html.indexOf('function pageDistance('));
+const select=new Function('quickPreview',selectSource+';return selectOpticalRows')(
+ s=>({known:s==='valid optical text'?16:s==='weak optical text'?8:4,ratio:s==='valid optical text'?.88:s==='weak optical text'?.44:.22}));
+const originalLine={sana:'weak optical text',quality:.92,glyphs:15,column:1,box:{x:.6,y:.3},cameraBox:{x:.6,y:.3},alternatives:[{sana:'valid optical text',quality:.9,glyphs:15,evidence:[[1,2,3]]}]};
+const chosen=select([originalLine])[0];
+assert.equal(chosen.sana,'valid optical text');
+assert.equal(chosen.cameraBox,originalLine.cameraBox);
+assert.equal(chosen.column,1);
+assert.equal(select([{...originalLine,alternatives:[{sana:'unresolved'}]}])[0].sana,originalLine.sana);
+assert.equal(select([{...originalLine,alternatives:[]}])[0].sana,originalLine.sana);
+assert.match(html,/a\.quality>=\.84&&opticalMerit\(a\)>=opticalMerit\(p\.best\)-\.045/);
+assert.match(html,/lastFingerprint=sig;lastFullCheck=now;lastCrop=img/);
+assert.match(html,/showModal\(\);refreshDiagnosticCrop\(\)/);
+assert.match(html,/function clearResults\(\)\{lastCrop=null;refreshDiagnosticCrop\(\)/);
+console.log('PASS: measured candidate selection, optical thresholds, live diagnostic PNG availability and reset');
