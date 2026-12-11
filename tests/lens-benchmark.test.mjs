@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab4/);
+assert.match(html,/lens-r30-lab5/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -77,3 +77,24 @@ assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:53,ocrLines:0,recogn
 assert.equal(optics.needsOpticalRecovery(0,{estimatedGlyphs:0,ocrLines:0,recognizedGlyphs:0},[]),false,'blank frame stays cheap');
 assert.equal(optics.needsOpticalRecovery(9,{estimatedGlyphs:200,ocrLines:5,recognizedGlyphs:100},[{known:90,total:100}]),true,'coverage gap recovery');
 console.log('PASS: sparse/partial OCR recovery, blank frame and high coverage guard');
+
+// Registration must require distinct matching rows AND compatible pixel evidence.
+const registration=new Function(html.slice(html.indexOf('function pageDistance('),html.indexOf('let opticalRecovery='))+html.slice(html.indexOf('function readingSimilarity('),html.indexOf('function readingScore('))+';return {registerPage,pageAlignment,alignPageObservations,mergePageRows,shiftedPageDistance}')();
+const previous=[r('tsubukushoro no neuro na',.2,.25,.55,.03,20),r('rikahiro no rakachiro mu',.2,.40,.55,.03,20)];
+const current=previous.map(p=>({...p,line:{...p.line,cameraBox:{...p.line.cameraBox,x:p.line.cameraBox.x+2/64,y:p.line.cameraBox.y-2/48}}}));
+const g={left:0,top:0,width:1,height:1},anchor=Uint8Array.from({length:64*48},(_,i)=>((i%64)*7+Math.floor(i/64)*13)%46+3);
+const moved=Uint8Array.from({length:64*48},(_,i)=>{const x=i%64-2,y=Math.floor(i/64)+2;return x>=0&&y<48?anchor[y*64+x]:40;});
+const shift=registration.registerPage(anchor,moved,g,g,previous,current);
+assert.ok(shift&&shift.matches===2);
+assert.ok(Math.abs(shift.dx+2/64)<1e-6&&Math.abs(shift.dy-2/48)<1e-6);
+assert.equal(registration.registerPage(anchor,moved,g,g,previous,[current[0]]),null,'one row is not a page identity');
+assert.equal(registration.registerPage(anchor,new Uint8Array(64*48).fill(95),g,g,previous,current),null,'matching OCR with mismatching pixels cannot register');
+assert.equal(registration.registerPage(anchor,moved,g,g,previous,current.map(p=>({...p,line:{...p.line,sana:'different text completely'}}))),null);
+const aligned=registration.alignPageObservations(current,shift);
+assert.equal(aligned[0].line.cameraBox.x,current[0].line.cameraBox.x,'preserve live overlay position');
+assert.ok(Math.abs(aligned[0].orderBox.x-previous[0].line.cameraBox.x)<1e-6);
+assert.equal(registration.mergePageRows(previous,aligned).rows.length,2,'motion must not duplicate rows');
+const tick=html.slice(html.indexOf('async function liveTick('),html.indexOf('function crop('));
+assert.ok(tick.indexOf('liveFrameCount++')<tick.indexOf('if(!shift)'),'optical phase advances even while held');
+assert.ok(tick.indexOf('needsOpticalRecovery')<tick.indexOf('if(!shift)'),'recovery may trigger while held');
+console.log('PASS: shifted page registration, pixel and text guard, position preservation and hold recovery');
