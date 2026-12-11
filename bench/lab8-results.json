@@ -1,0 +1,222 @@
+{
+  "ellipse2-left": {
+    "baseline": [
+      {
+        "engine": "static",
+        "images": 1,
+        "chars": 291,
+        "errors": 206,
+        "wordErrors": 45,
+        "words": 46,
+        "retained": 13,
+        "ms": 288.06161799999995,
+        "CER": 0.7079037800687286,
+        "WER": 0.9782608695652174,
+        "meanMs": 288.06161799999995
+      }
+    ],
+    "new": [
+      {
+        "engine": "detail",
+        "images": 1,
+        "chars": 291,
+        "errors": 33,
+        "wordErrors": 15,
+        "words": 46,
+        "retained": 12,
+        "ms": 1265.6772700000001,
+        "CER": 0.1134020618556701,
+        "WER": 0.32608695652173914,
+        "meanMs": 1265.6772700000001
+      }
+    ]
+  },
+  "ellipse2-wide": {
+    "baseline": [
+      {
+        "engine": "static",
+        "images": 1,
+        "chars": 291,
+        "errors": 238,
+        "wordErrors": 45,
+        "words": 46,
+        "retained": 13,
+        "ms": 222.94212399999998,
+        "CER": 0.8178694158075601,
+        "WER": 0.9782608695652174,
+        "meanMs": 222.94212399999998
+      }
+    ],
+    "new": [
+      {
+        "engine": "detail",
+        "images": 1,
+        "chars": 291,
+        "errors": 37,
+        "wordErrors": 22,
+        "words": 46,
+        "retained": 13,
+        "ms": 1169.854749,
+        "CER": 0.12714776632302405,
+        "WER": 0.4782608695652174,
+        "meanMs": 1169.854749
+      }
+    ]
+  },
+  "ellipse-screenshot": {
+    "baseline": [
+      {
+        "engine": "static",
+        "images": 1,
+        "chars": 291,
+        "errors": 175,
+        "wordErrors": 45,
+        "words": 46,
+        "retained": 13,
+        "ms": 663.0709239999999,
+        "CER": 0.6013745704467354,
+        "WER": 0.9782608695652174,
+        "meanMs": 663.0709239999999
+      }
+    ],
+    "new": [
+      {
+        "engine": "detail",
+        "images": 1,
+        "chars": 291,
+        "errors": 24,
+        "wordErrors": 5,
+        "words": 46,
+        "retained": 12,
+        "ms": 1105.51237,
+        "CER": 0.08247422680412371,
+        "WER": 0.10869565217391304,
+        "meanMs": 1105.51237
+      }
+    ]
+  },
+  "flower-screenshot": {
+    "baseline": [
+      {
+        "engine": "static",
+        "images": 1,
+        "chars": 221,
+        "errors": 132,
+        "wordErrors": 33,
+        "words": 34,
+        "retained": 10,
+        "ms": 699.0162170000001,
+        "CER": 0.5972850678733032,
+        "WER": 0.9705882352941176,
+        "meanMs": 699.0162170000001
+      }
+    ],
+    "new": [
+      {
+        "engine": "detail",
+        "images": 1,
+        "chars": 221,
+        "errors": 6,
+        "wordErrors": 4,
+        "words": 34,
+        "retained": 10,
+        "ms": 1057.768447,
+        "CER": 0.027149321266968326,
+        "WER": 0.11764705882352941,
+        "meanMs": 1057.768447
+      }
+    ]
+  },
+  "photo1819": {
+    "baseline": [
+      {
+        "engine": "static",
+        "images": 4,
+        "chars": 860,
+        "errors": 107,
+        "wordErrors": 35,
+        "words": 130,
+        "retained": 40,
+        "ms": 513.1845189999999,
+        "CER": 0.12441860465116279,
+        "WER": 0.2692307692307692,
+        "meanMs": 128.29612974999998
+      }
+    ],
+    "new": [
+      {
+        "engine": "detail",
+        "images": 4,
+        "chars": 860,
+        "errors": 51,
+        "wordErrors": 10,
+        "words": 130,
+        "retained": 38,
+        "ms": 5409.384958999999,
+        "CER": 0.05930232558139535,
+        "WER": 0.07692307692307693,
+        "meanMs": 1352.3462397499998
+      }
+    ]
+  },
+  "newphotos": {
+    "baseline": [
+      {
+        "engine": "static",
+        "images": 3,
+        "chars": 643,
+        "errors": 555,
+        "wordErrors": 92,
+        "words": 97,
+        "retained": 15,
+        "ms": 718.3197480000001,
+        "CER": 0.8631415241057543,
+        "WER": 0.9484536082474226,
+        "meanMs": 239.43991600000004
+      }
+    ],
+    "new": [
+      {
+        "engine": "detail",
+        "images": 3,
+        "chars": 643,
+        "errors": 27,
+        "wordErrors": 7,
+        "words": 97,
+        "retained": 29,
+        "ms": 6965.145304,
+        "CER": 0.041990668740279936,
+        "WER": 0.07216494845360824,
+        "meanMs": 2321.715101333333
+      }
+    ]
+  },
+  "ellipse3-visible": [
+    {
+      "engine": "static",
+      "images": 1,
+      "chars": 233,
+      "errors": 159,
+      "wordErrors": 39,
+      "words": 39,
+      "retained": 10,
+      "ms": 234.525483,
+      "CER": 0.6824034334763949,
+      "WER": 1,
+      "meanMs": 234.525483
+    },
+    {
+      "engine": "detail",
+      "images": 1,
+      "chars": 233,
+      "errors": 5,
+      "wordErrors": 3,
+      "words": 39,
+      "retained": 10,
+      "ms": 1114.479092,
+      "CER": 0.02145922746781116,
+      "WER": 0.07692307692307693,
+      "meanMs": 1114.479092
+    }
+  ]
+}
