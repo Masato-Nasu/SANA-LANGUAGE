@@ -1,0 +1,139 @@
+--- a/lens/index.html
++++ b/lens/index.html
+@@ -548,7 +548,7 @@
+ </script><script>
+ "use strict";
+ const $=id=>document.getElementById(id);
+-let lastFingerprint=null,lastFullCheck=0,liveStale=false,pageRows=[],pageAnchor=null,pageColumnCount=0,pageRetained=0,pageGeometry=null;
++let pageObservationSeq=0,lastFingerprint=null,lastFullCheck=0,liveStale=false,pageRows=[],pageAnchor=null,pageColumnCount=0,pageRetained=0,pageGeometry=null;
+ const HISTORY_KEY="sana-lens-history-v1";let historySaved=true,history=[];try{const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");if(Array.isArray(data))history=data.filter(e=>e&&typeof e.ja==="string"&&typeof e.sana==="string"&&Number.isFinite(e.at)).slice(0,100)}catch(e){historySaved=false}
+ let positionedLines=[],positionGeometry=null;
+ let fusionTracks=[],fusionGeneration=0;
+@@ -635,6 +635,25 @@
+  return sum/a.length+large/a.length*6;
+ }
+ function rowBox(r){return r.orderBox||r.line.cameraBox||r.line.box}
++function frameMembership(row){return row.framesSeen||[]}
++function withFrameMembership(best,other){
++ const ids=[...new Set([...frameMembership(best),...frameMembership(other)])].sort((a,b)=>a-b);
++ return ids.length?{...best,framesSeen:ids.slice(-64)}:best;
++}
++function nearDuplicateRow(a,b){
++ const A=frameMembership(a),B=frameMembership(b);
++ // Do not merge two distinct printed rows seen together on one frame.
++ if(!A.length||!B.length||A.some(id=>B.includes(id)))return false;
++ const x=rowBox(a),y=rowBox(b);if(!x||!y)return false;
++ const cy=Math.abs(x.y+x.h/2-y.y-y.h/2),overlap=Math.min(x.x+x.w,y.x+y.w)-Math.max(x.x,y.x),narrow=Math.min(x.w,y.w);
++ if(cy>Math.min(.047,Math.max(.018,Math.max(x.h,y.h)*1.35))||overlap<narrow*.70||Math.abs(x.x-y.x)>.12)return false;
++ const norm=t=>t.toLowerCase().replace(/[^a-z0-9]/g,""),u=norm(a.line.sana),v=norm(b.line.sana),min=Math.min(u.length,v.length),max=Math.max(u.length,v.length);
++ if(min<8||min/max<.55)return false;
++ const digits=t=>(t.match(/\d+/g)||[]).join("|");if(digits(u)!==digits(v)&&digits(u)&&digits(v))return false;
++ const contains=u.includes(v)||v.includes(u);
++ let prefix=0;while(prefix<min&&u[prefix]===v[prefix])prefix++;
++ return contains||readingSimilarity(u,v)>=.84||(min>=17&&prefix>=min*.76&&prefix>=14);
++}
+ function samePageRow(a,b){
+  const x=rowBox(a),y=rowBox(b);if(!x||!y)return false;
+  const cy=Math.abs(x.y+x.h/2-y.y-y.h/2),overlap=Math.min(x.x+x.w,y.x+y.w)-Math.max(x.x,y.x);
+@@ -645,7 +664,7 @@
+  const sameText=readingSimilarity(a.line.sana,b.line.sana)>=.86||a.line.sana===b.line.sana&&a.line.sana.length>=8;
+  const textAligned=sameText&&cy<=Math.max(.009,short*.95)&&overlap>=narrow*.72&&narrow>=wide*.55;
+  const clippedPair=!!a.clipped!==!!b.clipped&&cy<=short*.55&&Math.abs(x.x-y.x)<.045&&overlap>=narrow*.80;
+- return strong||textAligned||clippedPair||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
++ return strong||textAligned||clippedPair||nearDuplicateRow(a,b)||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
+ }
+ function rowMerit(r){const tokens=r.line.sana.trim().split(/\s+/),single=tokens.filter(t=>/^[a-z0-9?]$/i.test(t)).length;return r.known*2+r.ratio*20+r.line.quality*5-(r.line.unknown||0)*1.0-single*2-(r.clipped?12:0)}
+ function pageGutter(rows){
+@@ -723,13 +742,39 @@
+  if(end>=.94&&aligned>=Math.ceil(right.length*.7))return 1;
+  return null;
+ }
++function refinePageRows(previous,current){
++ if(previous.length<3||current.length<3||!current.some(r=>frameMembership(r).length))return current;
++ const pairs=[],norm=t=>t.toLowerCase().replace(/[^a-z0-9]/g,"");
++ for(const c of current){
++  const b=rowBox(c),v=norm(c.line.sana);if(c.ratio<.6||v.length<10||c.clipped)continue;
++  const candidates=[];
++  for(const p of previous){
++   const a=rowBox(p),u=norm(p.line.sana);if(p.ratio<.6||u.length<10||p.clipped)continue;
++   const dx=a.x-b.x,dy=a.y+a.h/2-b.y-b.h/2;
++   if(Math.abs(dx)>.06||Math.abs(dy)>.055||Math.min(a.w,b.w)<Math.max(a.w,b.w)*.65)continue;
++   const sim=readingSimilarity(u,v);if(sim<.86)continue;
++   candidates.push({p,c,dx,dy,sim});
++  }
++  candidates.sort((a,b)=>b.sim-a.sim);if(candidates.length&&(!candidates[1]||candidates[0].sim-candidates[1].sim>=.08))pairs.push(candidates[0]);
++ }
++ const distinct=pairs.filter(p=>pairs.filter(q=>q.p===p.p).length===1);
++ if(distinct.length<3)return current;
++ let best=[];for(const p of distinct){const group=distinct.filter(q=>Math.abs(q.dy-p.dy)<=.012&&Math.abs(q.dx-p.dx)<=.035);if(group.length>best.length)best=group;}
++ if(best.length<3||best.length<distinct.length*.65)return current;
++ const ys=best.map(p=>rowBox(p.p).y);if(Math.max(...ys)-Math.min(...ys)<.08)return current;
++ const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
++ const dx=median(best.map(p=>p.dx)),dy=median(best.map(p=>p.dy));
++ if(Math.abs(dx)<.006&&Math.abs(dy)<.006)return current;
++ return current.map(r=>{const b=rowBox(r);return {...r,orderBox:{...b,x:b.x+dx,y:b.y+dy}}});
++}
+ function mergePageRows(previous,current){
++ current=refinePageRows(previous,current);
+  const out=previous.slice(),used=new Set();let retained=0;
+  for(const row of current){
+   let best=-1,delta=Infinity;
+   for(let i=0;i<out.length;i++){if(used.has(i)||!samePageRow(out[i],row))continue;const x=rowBox(out[i]),y=rowBox(row);const d=Math.abs(x.y+x.h/2-y.y-y.h/2)+Math.abs(x.x-y.x);if(d<delta){best=i;delta=d}}
+   if(best<0){if(out.length<60){used.add(out.length);out.push({...row,orderBox:{...rowBox(row)}})}}
+-  else {used.add(best);if(rowMerit(row)>=rowMerit(out[best]))out[best]={...row,orderBox:rowBox(out[best]),line:{...row.line,column:out[best].line.column===1?1:row.line.column}};else retained++}
++  else {used.add(best);if(rowMerit(row)>=rowMerit(out[best]))out[best]=withFrameMembership({...row,orderBox:rowBox(out[best]),line:{...row.line,column:out[best].line.column===1?1:row.line.column}},out[best]);else {out[best]=withFrameMembership(out[best],row);retained++}}
+  }
+  retained+=out.length-used.size;
+  return {rows:orderedPageRows(out),retained};
+@@ -744,9 +789,9 @@
+    const overlap=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+    const narrow=Math.min(a.w,b.w),wide=Math.max(a.w,b.w),short=Math.min(a.h,b.h);
+    const sameGeometry=dy<=short*.52&&overlap>=narrow*.80&&narrow>=wide*.45;
+-   return sameGeometry||(dy<=Math.max(.009,short*.95)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
++   return sameGeometry||nearDuplicateRow(r,q)||(dy<=Math.max(.009,short*.95)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
+   });
+-  if(i<0)out.push(r);else if(rowMerit(r)>rowMerit(out[i]))out[i]={...r,orderBox:rowBox(out[i])};
++  if(i<0)out.push(r);else if(rowMerit(r)>rowMerit(out[i]))out[i]=withFrameMembership({...r,orderBox:rowBox(out[i])},out[i]);else out[i]=withFrameMembership(out[i],r);
+  }
+  return orderedPageRows(out)
+ }
+@@ -899,7 +944,7 @@
+  previousLive=result.lines;
+  if(accepted.length){
+   if(!pageAnchor){pageAnchor=sig.slice();pageGeometry={...g};pageColumnCount=result.columns}
+-  const merged=mergePageRows(pageRows,alignPageObservations(accepted,shift));pageRows=dedupePageRows(merged.rows);pageRetained=merged.retained;
++  const observation=++pageObservationSeq;const merged=mergePageRows(pageRows,alignPageObservations(accepted.map(r=>({...r,framesSeen:[observation]})),shift));pageRows=dedupePageRows(merged.rows);pageRetained=merged.retained;
+   const raw=pageRows.map(r=>r.line.sana).join("\n"),next=translatePageParagraphs(pageRows,quickPreview);
+   if(raw!==sana.value||next!==japanese){sana.value=raw;japanese=next;english="";revision++;rememberReading(raw,next,true)}
+   liveStale=false;
+@@ -962,7 +1007,7 @@
+ function translateChunks(text){const extra=glossary(),trim=text.trim();if(extra.has(trim))return [{s:trim,j:extra.get(trim),role:"w"}];return engine.reverseTranslate(text).map(c=>extra.has(c.s)?{...c,j:extra.get(c.s)}:c)}
+ function decode(){const text=sana.value.trim();if(text.length>12000)throw Error("入力が長すぎます。分割してください。");japanese=text?text.split(/\n/).map(line=>translateChunks(line).map(c=>c.j).join("")).join("\n"):"";english="";revision++;lang="ja";render()}
+ let paragraphRows=[];
+-function clearResults(){lastCrop=null;refreshDiagnosticCrop();opticalRecovery=false;pageRows=[];pageAnchor=null;pageColumnCount=0;pageRetained=0;pageGeometry=null;liveEnglishLast="";liveEnglishError="";positionedLines=[];positionGeometry=null;liveReading=false;liveStale=false;paragraphRows=[];$("paragraphList").replaceChildren();$("paragraphList").hidden=true;sana.value="";japanese=english="";revision++;render();$("meta").textContent="";$("candidateList").hidden=true;$("candidateList").replaceChildren();$("shapeList").hidden=true;$("shapeList").replaceChildren();$("partialList").hidden=true;$("partialList").replaceChildren()}
++function clearResults(){pageObservationSeq=0;lastCrop=null;refreshDiagnosticCrop();opticalRecovery=false;pageRows=[];pageAnchor=null;pageColumnCount=0;pageRetained=0;pageGeometry=null;liveEnglishLast="";liveEnglishError="";positionedLines=[];positionGeometry=null;liveReading=false;liveStale=false;paragraphRows=[];$("paragraphList").replaceChildren();$("paragraphList").hidden=true;sana.value="";japanese=english="";revision++;render();$("meta").textContent="";$("candidateList").hidden=true;$("candidateList").replaceChildren();$("shapeList").hidden=true;$("shapeList").replaceChildren();$("partialList").hidden=true;$("partialList").replaceChildren()}
+ function validateReading(text){const chunks=translateChunks(text);const eligible=chunks.filter(c=>/[a-z?]/i.test(c.s));const matched=eligible.filter(c=>/[\u3040-\u30ff\u3400-\u9fff]/.test(c.j)&&c.j!==c.s);const letters=eligible.reduce((n,c)=>n+c.s.length,0),known=matched.reduce((n,c)=>n+c.s.length,0);const flat=text.replace(/\s/g,"");const numeric=(flat.match(/[0-9]/g)||[]).length;const repeats=/(.)\1{4,}/.test(flat);return {ok:letters>0&&known/letters>=.80&&known>=3&&numeric/Math.max(1,flat.length)<.35&&!repeats&&!flat.includes("?"),ratio:letters?known/letters:0}}
+ function shapeSuggestions(raw){
+  const list=$("shapeList"),partial=$("partialList");list.replaceChildren();partial.replaceChildren();list.hidden=true;partial.hidden=true;
+--- a/bench/evaluate-motion.mjs
++++ b/bench/evaluate-motion.mjs
+@@ -41,7 +41,7 @@
+    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
+    const read0=fused.lines.map(line=>({line,...c.quickPreview(line.sana)})),read=local.markClippedObservations?local.markClippedObservations(read0):read0;
+    if(!has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,read))recovery=true}
+-   const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
++   const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox).map(r=>({...r,framesSeen:[phase]}));
+    if(accepted.length&&!anchor)anchor=sig;
+    rows=local.dedupePageRows(local.mergePageRows(rows,has?local.alignPageObservations(accepted,shift):accepted).rows);
+   }
+--- a/bench/evaluate-crop-motion.mjs
++++ b/bench/evaluate-crop-motion.mjs
+@@ -42,7 +42,7 @@
+    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
+    const read0=fused.lines.map(line=>({line,...c.quickPreview(line.sana)})),read=local.markClippedObservations?local.markClippedObservations(read0):read0;
+    if(!has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,read))recovery=true}
+-   const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
++   const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox).map(r=>({...r,framesSeen:[phase]}));
+    if(accepted.length&&!anchor){anchor=sig;anchorGeometry=g;}
+    rows=local.dedupePageRows(local.mergePageRows(rows,has?local.alignPageObservations(accepted,shift):accepted).rows);
+   }
