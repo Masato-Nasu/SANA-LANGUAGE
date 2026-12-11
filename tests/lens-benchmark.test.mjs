@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab11/);
+assert.match(html,/lens-r30-lab12/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -213,3 +213,20 @@ const complete=r('right complete word',.83,.25,.45,.03,16,1);
 assert.equal(affineAPI.mergePageRows([tagged[3]],[complete]).rows.length,1);
 assert.ok(!affineAPI.mergePageRows([tagged[3]],[complete]).rows[0].clipped);
 console.log('PASS: crop transform, scale recovery, frame-local clip detection and full-row replacement');
+
+// Identical wording on adjacent physical lines must survive repeated observations.
+const observed=(y,id,text='ritoro ga rasoro mu butose.')=>({...r(text,.14,y,.53,.032,text.length),framesSeen:[id]});
+const together=[observed(.20,1),observed(.229,1)];
+assert.equal(geometry.dedupePageRows(together).length,2);
+const anchors=[.12,.25,.39,.54].map((y,i)=>observed(y,1,'abcdefghijklmno'+i));
+const drifted=anchors.map((a,i)=>observed(a.line.cameraBox.y+.022,2,a.line.sana));
+const corrected=geometry.mergePageRows(anchors,drifted).rows;
+assert.equal(corrected.length,4);
+assert.ok(corrected.every(a=>a.framesSeen.join(',')==='1,2'));
+let repeated=together;
+for(let id=2;id<=120;id++){
+ repeated=geometry.dedupePageRows(geometry.mergePageRows(repeated,[observed(.20,id),observed(.229,id)]).rows);
+}
+assert.equal(repeated.length,2);
+assert.ok(repeated.every(a=>a.framesSeen.length===64&&a.framesSeen.at(-1)===120));
+console.log('PASS: shared observations, repeated print and bounded 120-frame provenance');

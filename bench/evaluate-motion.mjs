@@ -41,7 +41,7 @@ for(const arg of args){
    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
    const read0=fused.lines.map(line=>({line,...c.quickPreview(line.sana)})),read=local.markClippedObservations?local.markClippedObservations(read0):read0;
    if(!has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,read))recovery=true}
-   const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
+   const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox).map(r=>({...r,framesSeen:[phase]}));
    if(accepted.length&&!anchor)anchor=sig;
    rows=local.dedupePageRows(local.mergePageRows(rows,has?local.alignPageObservations(accepted,shift):accepted).rows);
   }

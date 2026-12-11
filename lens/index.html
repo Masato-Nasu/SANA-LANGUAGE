@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB11</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB12</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -66,11 +66,11 @@ function fitSeparated(img,engine,quick=false){
  const x0=centers[i]-sx/2;let bits=0;const votes=[];
  for(let j=0;j<6;j++){const p=paths[j];let hits=0;for(let k=0;k<7;k++){const f=.15+.7*k/6;hits+=hit(mask,w,h,x0+(p[0]+(p[2]-p[0])*f)*sx,y0+(p[1]+(p[3]-p[1])*f)*sy,rad)}
  votes.push(hits);if(hits>=5){bits|=1<<j;active++}confidence+=Math.max(hits,7-hits)/7;score+=hits>=5?hits/7:(7-hits)/7}
- evidence.push(votes);const c=map.get(bits);raw+=c||"?";if(!c)unknown++;
+ if(bits===1&&votes[0]===7&&votes.slice(1).every(v=>v<=1)){raw+=" ";continue} evidence.push(votes);const c=map.get(bits);raw+=c||"?";if(!c)unknown++;
  }
  if(active<good.length||unknown/good.length>.40)continue;
  const q=score/(6*good.length),quality=q-unknown/good.length*.25;if(quality<.83)continue;
- if(!best||quality>best.quality)best={sana:raw,unknown,glyphs:good.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated",evidence};
+ if(!best||quality>best.quality)best={sana:raw.trim().replace(/ +/g," "),unknown,glyphs:evidence.length,rows:1,quality,confidence:confidence/(6*good.length),method:"separated",evidence};
  if(quick&&best&&best.quality>=.97&&!best.unknown)return best;
  }return best;
 }
@@ -203,8 +203,40 @@ function readParagraphMask(original,engine){
 function analyzeParagraph(canvas,engine){const {gray,w,h}=imageData(canvas);return readParagraphMask({mask:inkMask(gray,w,h),w,h},engine)}
 
 // Live mode: avoid expensive grid fitting on every video frame.
+// Detect a compact, near-black filled object (e.g. an OS cursor).
+// Six-segment strokes leave most of their bounding rectangle unfilled.
+function solidObjects(gray,w,h){
+ let dark=0;
+ for(let i=0;i<gray.length;i+=13)if(gray[i]<=68)dark++;
+ if(dark*13>gray.length*.18)return [];
+ const seen=new Uint8Array(gray.length),objects=[],queue=[];
+ for(let i=0;i<gray.length;i++){
+  if(gray[i]>68||seen[i])continue;
+  let l=w,r=0,t=h,b=0;
+  queue.length=0;queue.push(i);seen[i]=1;
+  for(let k=0;k<queue.length;k++){
+   // Skip dense photographic backgrounds and bound temporary storage.
+   if(queue.length>10000)return [];
+   const p=queue[k],x=p%w,y=(p/w)|0;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+   for(const q of [p-1,p+1,p-w,p+w]){
+    if(gray[q]<=68&&!seen[q]&&Math.abs(q%w-x)<=1){queue.push(q);seen[q]=1}
+   }
+  }
+  const dx=r-l+1,dy=b-t+1;
+  if(dx>=14&&dy>=14&&dx<100&&dy<100&&dx>dy*.65&&dx<dy*1.45&&queue.length>dx*dy*.49){
+   objects.push({x:(l+r)/2,y:(t+b)/2,dx,dy});
+   if(objects.length>8)return [];
+  }
+ }
+ return objects;
+}
 function liveMask(canvas,phase=0,recovery=false){
- const pass=recovery?((phase%6)+6)%6:((phase%2)+2)%2,scale=Math.min(pass===3||pass===4?2:pass===5?(Math.max(canvas.width,canvas.height)>=850?1:4):1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
+ // Re-sample large multi-line captures at a lower spatial frequency
+ // to suppress display moire and vary the pixel grid independently of zoom.
+ const size=Math.max(canvas.width,canvas.height);
+ const reduce=size>=900&&canvas.height>=size*.42&&phase%6===5;
+ const pass=reduce?2:recovery?((phase%6)+6)%6:((phase%2)+2)%2,scale=reduce?660/size:Math.min(pass===3||pass===4?2:pass===5?(Math.max(canvas.width,canvas.height)>=850?1:4):1,1700/Math.max(canvas.width,canvas.height)),c=typeof OffscreenCanvas==="function"?new OffscreenCanvas(1,1):document.createElement("canvas");
  c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));
  const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(canvas,0,0,c.width,c.height);
  const {data}=ctx.getImageData(0,0,c.width,c.height),w=c.width,h=c.height,gray=new Uint8Array(w*h);
@@ -214,7 +246,7 @@ function liveMask(canvas,phase=0,recovery=false){
  const contrast=[22,13,52,22,36,Math.max(canvas.width,canvas.height)>=850?32:22][pass],ceiling=pass===0?205:pass===1?225:245;const mask=inkMask(gray,w,h,contrast,ceiling);
  // Ignore dark screen borders and dense photographic areas, not the light paper text.
  const tile=32;for(let y=0;y<h;y+=tile)for(let x=0;x<w;x+=tile){let sum=0,n=0;for(let yy=y;yy<Math.min(h,y+tile);yy+=2)for(let xx=x;xx<Math.min(w,x+tile);xx+=2){sum+=gray[yy*w+xx];n++}if(sum/Math.max(1,n)<105)for(let yy=y;yy<Math.min(h,y+tile);yy++)mask.fill(0,yy*w+x,yy*w+Math.min(w,x+tile))}
- return {mask,w,h};
+ return {mask,w,h,objects:Math.max(w,h)>=550?solidObjects(gray,w,h):[]};
 }
 // Ornamental frames are characterized by paired, persistent dense edge bands.
 // Suppress such bands before estimating skew; never crop a lone page margin.
@@ -321,7 +353,9 @@ function fitSilhouette(img,engine){
  const {mask,w,h}=img,cols=new Uint8Array(w);let top=h,bottom=-1;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(mask[y*w+x]){cols[x]=1;top=Math.min(top,y);bottom=Math.max(bottom,y)}
  const span=bottom-top+1;if(span<7||span>70)return null;
- const groups=runs(cols);
+ // A glyph has at least one stroke. Discard isolated specks far
+ // smaller than the shortest official diagonal, including resampling noise.
+ const groups=runs(cols).filter(([l,r])=>r-l>=span*.13);
  if(groups.length<3||groups.length>150||groups.some(([l,r])=>r-l>span*1.6))return null;
  const map=new Map();for(const ch of "abcdefghijklmnopqrstuvwxyz0123456789.,!?:;-_/|"){const b=engine.segMaskOf(ch);if(!map.has(b))map.set(b,ch)}map.set(1," ");
  const components=groups.map(([l,r])=>{let n=0;for(let y=top;y<=bottom;y++)for(let x=l;x<r;x++)n+=mask[y*w+x];return {l,r,n}});
@@ -467,10 +501,31 @@ function reconcileMeasuredGlyphs(base,learned,engine){
  return {...base,sana:result.join(""),evidence:undefined,method:"optical-reconciled"};
 }
 function liveRead(canvas,engine,phase=0,recovery=false){
- const raw=trimFrameInk(liveMask(canvas,phase,recovery)),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48,recovery),lines=[],pending=[];
+ const input=liveMask(canvas,phase,recovery),raw=trimFrameInk(input),angle=fastAngle(raw),aligned=deskew(raw,angle),layout=pageBands(aligned,48,recovery),lines=[],pending=[];
  for(const {region,band:b} of layout.rows){
  const {mask,w,h}=region.img,rh=b.bottom-b.top,pad=Math.max(2,Math.floor(rh*.12)),l=Math.max(0,b.l-pad),r=Math.min(w,b.r+pad),top=Math.max(0,b.top-pad),bottom=Math.min(h,b.bottom+pad);
- let row=extract(mask,w,h,l,top,r,bottom);if(recovery){const localAngle=fineRowAngle(row);if(localAngle)row=deskew(row,localAngle)}const estimate=estimateGlyphs(row);
+ let row=extract(mask,w,h,l,top,r,bottom),cut=null;
+ for(const obj of input.objects){
+  const a=angle*Math.PI/180,X=obj.x-(raw.w-1)/2,Y=obj.y-(raw.h-1)/2;
+  const x=X*Math.cos(a)-Y*Math.sin(a)+(aligned.w-1)/2-region.offset-l;
+  const y=X*Math.sin(a)+Y*Math.cos(a)+(aligned.h-1)/2-region.top-top;
+  if(x<0||x>=row.w||Math.abs(y-row.h/2)>rh*.33||obj.dy<rh*.76||obj.dy>rh*1.6)continue;
+  const left=Math.max(0,Math.floor(x-obj.dx/2)-1),right=Math.min(row.w,Math.ceil(x+obj.dx/2)+2);
+  for(let j=0;j<row.h;j++)row.mask.fill(0,j*row.w+left,j*row.w+right);
+  if(left>rh&&row.w-right>rh)cut={left,right};
+ }
+ if(cut){
+  // Read either side independently. Never guess the covered glyph.
+  const parts=[extract(row.mask,row.w,row.h,0,0,cut.left,row.h),extract(row.mask,row.w,row.h,cut.right,0,row.w,row.h)];
+  const reads=parts.map(p=>[fitSeparated(p,engine,true),fitPitchWords(p,engine),fitSilhouette(p,engine)].filter(Boolean).sort((a,b)=>opticalMerit(b)-opticalMerit(a))[0]);
+  if(reads.every(p=>p&&p.quality>=.84)){
+   const [u,v]=reads,box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
+   const best={sana:u.sana+" ?"+v.sana,quality:Math.min(u.quality,v.quality),glyphs:u.glyphs+v.glyphs+1,unknown:u.unknown+v.unknown+1,method:"occlusion"};
+   pending.push({row,rh,best,alternatives:[],estimate:best.glyphs,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)});
+  }
+  continue;
+ }
+ if(recovery||phase%6===5){const localAngle=fineRowAngle(row);if(localAngle)row=deskew(row,localAngle)}const estimate=estimateGlyphs(row);
  let best=fitSeparated(row,engine,true);const alternatives=[best];const pitchFit=fitPitchWords(row,engine);if(pitchFit&&(!best||pitchFit.glyphs>=best.glyphs*.9&&opticalMerit(pitchFit)>opticalMerit(best)+.002))best=pitchFit;const silhouette=fitSilhouette(row,engine);const learned=recovery&&(!best||best.quality<.97)?fitMLGlyphs(row,engine):null;alternatives.push(pitchFit,silhouette,learned);if(!best&&learned&&learned.quality>=.86)best=learned;else if(best&&learned){const reconciled=reconcileMeasuredGlyphs(best,learned,engine);if(reconciled!==best){alternatives.push(best);best=reconciled}}if(silhouette&&silhouette.quality>=.78&&(!best||silhouette.glyphs>=best.glyphs&&silhouette.quality>=.82))best=silhouette;const box={x:(region.offset+l)/aligned.w,y:(region.top+top)/aligned.h,w:(r-l)/aligned.w,h:(bottom-top)/aligned.h};
  pending.push({row,rh,best,alternatives,estimate,column:region.column,box,cameraBox:cameraBox(box,angle,raw.w,raw.h,aligned.w,aligned.h)})
  }
@@ -479,7 +534,7 @@ function liveRead(canvas,engine,phase=0,recovery=false){
  const start=weak.length?(phase*6)%weak.length:0;
  for(let i=0;i<Math.min(6,weak.length);i++){
   const p=weak[(start+i)%weak.length];
-  if(p.rh<5||p.row.w>1600)continue;
+  if(p.best?.method==="occlusion"||p.rh<5||p.row.w>1600)continue;
   const alt=fitLine(p.row,engine,true);p.alternatives.push(alt);
   if(alt&&alt.quality>=.85&&opticalMerit(alt)>opticalMerit(p.best)+.015)p.best=alt;
  }
@@ -548,7 +603,7 @@ self.onmessage=e=>{const {id,bitmap,masks,phase,recovery}=e.data;try{const resul
 </script><script>
 "use strict";
 const $=id=>document.getElementById(id);
-let lastFingerprint=null,lastFullCheck=0,liveStale=false,pageRows=[],pageAnchor=null,pageColumnCount=0,pageRetained=0,pageGeometry=null;
+let pageObservationSeq=0,lastFingerprint=null,lastFullCheck=0,liveStale=false,pageRows=[],pageAnchor=null,pageColumnCount=0,pageRetained=0,pageGeometry=null;
 const HISTORY_KEY="sana-lens-history-v1";let historySaved=true,history=[];try{const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");if(Array.isArray(data))history=data.filter(e=>e&&typeof e.ja==="string"&&typeof e.sana==="string"&&Number.isFinite(e.at)).slice(0,100)}catch(e){historySaved=false}
 let positionedLines=[],positionGeometry=null;
 let fusionTracks=[],fusionGeneration=0;
@@ -635,6 +690,25 @@ function pageDistance(a,b){
  return sum/a.length+large/a.length*6;
 }
 function rowBox(r){return r.orderBox||r.line.cameraBox||r.line.box}
+function frameMembership(row){return row.framesSeen||[]}
+function withFrameMembership(best,other){
+ const ids=[...new Set([...frameMembership(best),...frameMembership(other)])].sort((a,b)=>a-b);
+ return ids.length?{...best,framesSeen:ids.slice(-64)}:best;
+}
+function nearDuplicateRow(a,b){
+ const A=frameMembership(a),B=frameMembership(b);
+ // Do not merge two distinct printed rows seen together on one frame.
+ if(!A.length||!B.length||A.some(id=>B.includes(id)))return false;
+ const x=rowBox(a),y=rowBox(b);if(!x||!y)return false;
+ const cy=Math.abs(x.y+x.h/2-y.y-y.h/2),overlap=Math.min(x.x+x.w,y.x+y.w)-Math.max(x.x,y.x),narrow=Math.min(x.w,y.w);
+ if(cy>Math.min(.047,Math.max(.018,Math.max(x.h,y.h)*1.35))||overlap<narrow*.70||Math.abs(x.x-y.x)>.12)return false;
+ const norm=t=>t.toLowerCase().replace(/[^a-z0-9]/g,""),u=norm(a.line.sana),v=norm(b.line.sana),min=Math.min(u.length,v.length),max=Math.max(u.length,v.length);
+ if(min<8||min/max<.55)return false;
+ const digits=t=>(t.match(/\d+/g)||[]).join("|");if(digits(u)!==digits(v)&&digits(u)&&digits(v))return false;
+ const contains=u.includes(v)||v.includes(u);
+ let prefix=0;while(prefix<min&&u[prefix]===v[prefix])prefix++;
+ return contains||readingSimilarity(u,v)>=.84||(min>=17&&prefix>=min*.76&&prefix>=14);
+}
 function samePageRow(a,b){
  const x=rowBox(a),y=rowBox(b);if(!x||!y)return false;
  const cy=Math.abs(x.y+x.h/2-y.y-y.h/2),overlap=Math.min(x.x+x.w,y.x+y.w)-Math.max(x.x,y.x);
@@ -645,7 +719,7 @@ function samePageRow(a,b){
  const sameText=readingSimilarity(a.line.sana,b.line.sana)>=.86||a.line.sana===b.line.sana&&a.line.sana.length>=8;
  const textAligned=sameText&&cy<=Math.max(.009,short*.95)&&overlap>=narrow*.72&&narrow>=wide*.55;
  const clippedPair=!!a.clipped!==!!b.clipped&&cy<=short*.55&&Math.abs(x.x-y.x)<.045&&overlap>=narrow*.80;
- return strong||textAligned||clippedPair||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
+ return strong||textAligned||clippedPair||nearDuplicateRow(a,b)||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
 }
 function rowMerit(r){const tokens=r.line.sana.trim().split(/\s+/),single=tokens.filter(t=>/^[a-z0-9?]$/i.test(t)).length;return r.known*2+r.ratio*20+r.line.quality*5-(r.line.unknown||0)*1.0-single*2-(r.clipped?12:0)}
 function pageGutter(rows){
@@ -723,13 +797,39 @@ function clippedPageColumn(rows,split){
  if(end>=.94&&aligned>=Math.ceil(right.length*.7))return 1;
  return null;
 }
+function refinePageRows(previous,current){
+ if(previous.length<3||current.length<3||!current.some(r=>frameMembership(r).length))return current;
+ const pairs=[],norm=t=>t.toLowerCase().replace(/[^a-z0-9]/g,"");
+ for(const c of current){
+  const b=rowBox(c),v=norm(c.line.sana);if(c.ratio<.6||v.length<10||c.clipped)continue;
+  const candidates=[];
+  for(const p of previous){
+   const a=rowBox(p),u=norm(p.line.sana);if(p.ratio<.6||u.length<10||p.clipped)continue;
+   const dx=a.x-b.x,dy=a.y+a.h/2-b.y-b.h/2;
+   if(Math.abs(dx)>.06||Math.abs(dy)>.055||Math.min(a.w,b.w)<Math.max(a.w,b.w)*.65)continue;
+   const sim=readingSimilarity(u,v);if(sim<.86)continue;
+   candidates.push({p,c,dx,dy,sim});
+  }
+  candidates.sort((a,b)=>b.sim-a.sim);if(candidates.length&&(!candidates[1]||candidates[0].sim-candidates[1].sim>=.08))pairs.push(candidates[0]);
+ }
+ const distinct=pairs.filter(p=>pairs.filter(q=>q.p===p.p).length===1);
+ if(distinct.length<3)return current;
+ let best=[];for(const p of distinct){const group=distinct.filter(q=>Math.abs(q.dy-p.dy)<=.012&&Math.abs(q.dx-p.dx)<=.035);if(group.length>best.length)best=group;}
+ if(best.length<3||best.length<distinct.length*.65)return current;
+ const ys=best.map(p=>rowBox(p.p).y);if(Math.max(...ys)-Math.min(...ys)<.08)return current;
+ const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
+ const dx=median(best.map(p=>p.dx)),dy=median(best.map(p=>p.dy));
+ if(Math.abs(dx)<.006&&Math.abs(dy)<.006)return current;
+ return current.map(r=>{const b=rowBox(r);return {...r,orderBox:{...b,x:b.x+dx,y:b.y+dy}}});
+}
 function mergePageRows(previous,current){
+ current=refinePageRows(previous,current);
  const out=previous.slice(),used=new Set();let retained=0;
  for(const row of current){
   let best=-1,delta=Infinity;
   for(let i=0;i<out.length;i++){if(used.has(i)||!samePageRow(out[i],row))continue;const x=rowBox(out[i]),y=rowBox(row);const d=Math.abs(x.y+x.h/2-y.y-y.h/2)+Math.abs(x.x-y.x);if(d<delta){best=i;delta=d}}
   if(best<0){if(out.length<60){used.add(out.length);out.push({...row,orderBox:{...rowBox(row)}})}}
-  else {used.add(best);if(rowMerit(row)>=rowMerit(out[best]))out[best]={...row,orderBox:rowBox(out[best]),line:{...row.line,column:out[best].line.column===1?1:row.line.column}};else retained++}
+  else {used.add(best);if(rowMerit(row)>=rowMerit(out[best]))out[best]=withFrameMembership({...row,orderBox:rowBox(out[best]),line:{...row.line,column:out[best].line.column===1?1:row.line.column}},out[best]);else {out[best]=withFrameMembership(out[best],row);retained++}}
  }
  retained+=out.length-used.size;
  return {rows:orderedPageRows(out),retained};
@@ -744,9 +844,10 @@ function dedupePageRows(rows){
    const overlap=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
    const narrow=Math.min(a.w,b.w),wide=Math.max(a.w,b.w),short=Math.min(a.h,b.h);
    const sameGeometry=dy<=short*.52&&overlap>=narrow*.80&&narrow>=wide*.45;
-   return sameGeometry||(dy<=Math.max(.009,short*.95)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
+   if(frameMembership(r).some(id=>frameMembership(q).includes(id)))return false;
+   return sameGeometry||nearDuplicateRow(r,q)||(dy<=Math.max(.009,short*.95)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
   });
-  if(i<0)out.push(r);else if(rowMerit(r)>rowMerit(out[i]))out[i]={...r,orderBox:rowBox(out[i])};
+  if(i<0)out.push(r);else if(rowMerit(r)>rowMerit(out[i]))out[i]=withFrameMembership({...r,orderBox:rowBox(out[i])},out[i]);else out[i]=withFrameMembership(out[i],r);
  }
  return orderedPageRows(out)
 }
@@ -899,7 +1000,7 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  previousLive=result.lines;
  if(accepted.length){
   if(!pageAnchor){pageAnchor=sig.slice();pageGeometry={...g};pageColumnCount=result.columns}
-  const merged=mergePageRows(pageRows,alignPageObservations(accepted,shift));pageRows=dedupePageRows(merged.rows);pageRetained=merged.retained;
+  const observation=++pageObservationSeq;const merged=mergePageRows(pageRows,alignPageObservations(accepted.map(r=>({...r,framesSeen:[observation]})),shift));pageRows=dedupePageRows(merged.rows);pageRetained=merged.retained;
   const raw=pageRows.map(r=>r.line.sana).join("\n"),next=translatePageParagraphs(pageRows,quickPreview);
   if(raw!==sana.value||next!==japanese){sana.value=raw;japanese=next;english="";revision++;rememberReading(raw,next,true)}
   liveStale=false;
@@ -962,7 +1063,7 @@ function glossary(){const m=new Map();for(const line of $("glossary").value.spli
 function translateChunks(text){const extra=glossary(),trim=text.trim();if(extra.has(trim))return [{s:trim,j:extra.get(trim),role:"w"}];return engine.reverseTranslate(text).map(c=>extra.has(c.s)?{...c,j:extra.get(c.s)}:c)}
 function decode(){const text=sana.value.trim();if(text.length>12000)throw Error("入力が長すぎます。分割してください。");japanese=text?text.split(/\n/).map(line=>translateChunks(line).map(c=>c.j).join("")).join("\n"):"";english="";revision++;lang="ja";render()}
 let paragraphRows=[];
-function clearResults(){lastCrop=null;refreshDiagnosticCrop();opticalRecovery=false;pageRows=[];pageAnchor=null;pageColumnCount=0;pageRetained=0;pageGeometry=null;liveEnglishLast="";liveEnglishError="";positionedLines=[];positionGeometry=null;liveReading=false;liveStale=false;paragraphRows=[];$("paragraphList").replaceChildren();$("paragraphList").hidden=true;sana.value="";japanese=english="";revision++;render();$("meta").textContent="";$("candidateList").hidden=true;$("candidateList").replaceChildren();$("shapeList").hidden=true;$("shapeList").replaceChildren();$("partialList").hidden=true;$("partialList").replaceChildren()}
+function clearResults(){lastCrop=null;refreshDiagnosticCrop();pageObservationSeq=0;opticalRecovery=false;pageRows=[];pageAnchor=null;pageColumnCount=0;pageRetained=0;pageGeometry=null;liveEnglishLast="";liveEnglishError="";positionedLines=[];positionGeometry=null;liveReading=false;liveStale=false;paragraphRows=[];$("paragraphList").replaceChildren();$("paragraphList").hidden=true;sana.value="";japanese=english="";revision++;render();$("meta").textContent="";$("candidateList").hidden=true;$("candidateList").replaceChildren();$("shapeList").hidden=true;$("shapeList").replaceChildren();$("partialList").hidden=true;$("partialList").replaceChildren()}
 function validateReading(text){const chunks=translateChunks(text);const eligible=chunks.filter(c=>/[a-z?]/i.test(c.s));const matched=eligible.filter(c=>/[\u3040-\u30ff\u3400-\u9fff]/.test(c.j)&&c.j!==c.s);const letters=eligible.reduce((n,c)=>n+c.s.length,0),known=matched.reduce((n,c)=>n+c.s.length,0);const flat=text.replace(/\s/g,"");const numeric=(flat.match(/[0-9]/g)||[]).length;const repeats=/(.)\1{4,}/.test(flat);return {ok:letters>0&&known/letters>=.80&&known>=3&&numeric/Math.max(1,flat.length)<.35&&!repeats&&!flat.includes("?"),ratio:letters?known/letters:0}}
 function shapeSuggestions(raw){
  const list=$("shapeList"),partial=$("partialList");list.replaceChildren();partial.replaceChildren();list.hidden=true;partial.hidden=true;
@@ -1030,7 +1131,7 @@ async function readDetailedParagraph(img,optics,decoder,yieldTurn=()=>Promise.re
   const readings=fused.lines.map(line=>({line,...quickPreview(line.sana)}));
   if(optics.needsOpticalRecovery(result.detected,result.diagnostics,readings))recovery=true;
   const accepted=readings.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
-  rows=dedupePageRows(mergePageRows(rows,accepted).rows);truncated=truncated||result.truncated;
+  rows=dedupePageRows(mergePageRows(rows,accepted.map(r=>({...r,framesSeen:[phase]}))).rows);truncated=truncated||result.truncated;
  }
  if(!rows.length)return {lines:[],truncated};
  const lines=[];let prev=null;
@@ -1142,5 +1243,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab11",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab12",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>

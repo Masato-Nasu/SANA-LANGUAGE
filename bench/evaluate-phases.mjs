@@ -30,7 +30,7 @@ for(const arg of args){
    const rows=fused.lines.map(line=>({line,...c.quickPreview(line.sana)}));
    if(root.SanaOptics.needsOpticalRecovery?.(res.detected,res.diagnostics,rows))recovery=true;
    const accepted=rows.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
-   pageRows=c.dedupePageRows(c.mergePageRows(pageRows,accepted).rows);
+   pageRows=c.dedupePageRows(c.mergePageRows(pageRows,accepted.map(r=>({...r,framesSeen:[phase]}))).rows);
    if(process.env.TRACE)console.error(JSON.stringify({engine:name+"-"+phase,lines:pageRows.map(r=>({...r.line,box:r.orderBox||r.line.cameraBox,known:r.known})),translation:c.translatePageParagraphs(pageRows,c.quickPreview)}));
   }
   const scored=sample.scoreRegion?pageRows.filter(r=>{const b=r.orderBox||r.line.cameraBox,reg=sample.scoreRegion;return b.x>=reg.left&&b.x<reg.right&&b.y>=reg.top&&b.y<reg.bottom}):pageRows;

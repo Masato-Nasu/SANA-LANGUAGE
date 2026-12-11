@@ -126,7 +126,7 @@ test('PWA precaches the installed module and uses one build revision', async () 
       open: async () => ({
         addAll: async urls => {
           for (const url of urls) {
-            readFileSync(path.join(appDirectory, url === './' ? 'index.html' : url));
+            readFileSync(path.join(appDirectory, url.endsWith('/') ? url + 'index.html' : url));
             cached.add(url);
           }
         }
