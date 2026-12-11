@@ -93,7 +93,7 @@ assert.equal(mergeCtx.compatiblePage([10,10],[40,40],g,g),false);
 assert.equal(mergeCtx.compatiblePage([10,10],[10,10],g,{...g,top:.15}),false);
 const reset=html.match(/function resetFusion\(\)\{[^\n]+/)[0];
 assert.ok(!reset.includes('pageRows=[]'),'fusion reset must retain page rows');
-assert.match(html,/翻訳を自動保持中 · 同じ紙面に戻すか/);
+assert.match(html,/翻訳を自動保持中 · 紙面を再確認しています/);
 assert.match(html,/startLive\(!!japanese\)/);
 assert.match(html,/rememberReading\(raw,next,true\)/);
 console.log('PASS: stable top-to-bottom order, two columns, automatic retention on camera changes');
