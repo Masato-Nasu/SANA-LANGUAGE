@@ -25,6 +25,7 @@ for(const arg of args){
   let pageRows=[],tracks=[],recovery=false;const start=performance.now();
   for(let phase=0;phase<6;phase++){
    const res=root.SanaOptics.liveRead(source,{segMaskOf:x=>masks[x]||0},phase,recovery);
+   if(ui.includes("function selectOpticalRows("))res.lines=c.selectOpticalRows(res.lines);
    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
    const rows=fused.lines.map(line=>({line,...c.quickPreview(line.sana)}));
    if(root.SanaOptics.needsOpticalRecovery?.(res.detected,res.diagnostics,rows))recovery=true;
