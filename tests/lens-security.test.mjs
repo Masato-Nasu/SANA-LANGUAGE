@@ -26,12 +26,12 @@ test('stale camera permission cannot replace a newer active request',async()=>{
  const h=setup();const p=h.$('camera').onclick();h.sandbox.stop();const q=h.$('camera').onclick();
  const old=h.makeStream();h.calls[0].resolve(old);await p;
  assert.equal(old.track.stops,1);assert.equal(h.$('camera').disabled,true);
- const s=h.makeStream();h.calls[1].resolve(s);await Promise.resolve();h.plays[0].resolve();await q;
+ const s=h.makeStream();h.calls[1].resolve(s);await new Promise(setImmediate);assert.equal(h.plays.length,1);h.plays[0].resolve();await q;
  assert.equal(h.video.srcObject,s);assert.equal(h.sandbox.shows,1);assert.equal(s.track.stops,0);
 });
 test('stopping during video.play prevents stale UI restart',async()=>{
  const h=setup();const p=h.$('camera').onclick();const s=h.makeStream();
- h.calls[0].resolve(s);await Promise.resolve();h.sandbox.stop();h.plays[0].resolve();await p;
+ h.calls[0].resolve(s);await new Promise(setImmediate);assert.equal(h.plays.length,1);h.sandbox.stop();h.plays[0].resolve();await p;
  assert.equal(s.track.stops,1);assert.equal(h.video.srcObject,null);assert.equal(h.sandbox.shows,0);
 });
 test('hidden document does not retain a late camera stream',async()=>{
