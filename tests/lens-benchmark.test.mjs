@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab10/);
+assert.match(html,/lens-r30-lab11/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -184,3 +184,32 @@ assert.equal(optics.reconcileMeasuredGlyphs(rawLine,measured,engine).sana,'karo'
 assert.equal(optics.reconcileMeasuredGlyphs(rawLine,{...measured,glyphConfidence:[.8,.99,.99,.99]},engine).sana,'raro');
 assert.equal(optics.reconcileMeasuredGlyphs({...rawLine,evidence:[[7,7,7,7,7,7],...rawLine.evidence.slice(1)]},measured,engine).sana,'raro');
 console.log('PASS: all 44 optical masks, measured one-bit reconciliation and uncertainty guard');
+
+// A crop's normalized coordinates change when the same page is framed
+// differently. Register the affine change only with matching fingerprints.
+const affineCode=html.slice(html.indexOf('function pageDistance('),html.indexOf('let opticalRecovery='))+html.slice(html.indexOf('function readingSimilarity('),html.indexOf('function readingScore('));
+const affineAPI=new Function(affineCode+';return {registerPage,cropPageAlignment,alignPageObservations,pageAlignment,mergePageRows,markClippedObservations,translatePageParagraphs}')();
+const cropG={left:.04,top:.04,width:.90,height:.90};
+const croppedFingerprint=Uint8Array.from({length:64*48},(_,i)=>{
+ const x=(i%64)*cropG.width+cropG.left*64,y=Math.floor(i/64)*cropG.height+cropG.top*48;
+ const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;
+ return Math.round((1-v)*((1-u)*anchor[b*64+a]+u*anchor[b*64+a+1])+v*((1-u)*anchor[(b+1)*64+a]+u*anchor[(b+1)*64+a+1]));
+});
+const cropShift=affineAPI.registerPage(anchor,croppedFingerprint,g,cropG,[],[]);
+assert.ok(cropShift?.cropAligned&&cropShift.sx===.9&&cropShift.sy===.9);
+assert.equal(affineAPI.registerPage(anchor,new Uint8Array(64*48).fill(95),g,cropG,[],[]),null);
+const rawRows=[r('sana language row',.11,.22,.50,.03,14)];
+const refRow=affineAPI.alignPageObservations(rawRows,cropShift)[0];
+assert.ok(Math.abs(refRow.orderBox.x-.139)<1e-9&&Math.abs(refRow.orderBox.w-.45)<1e-9);
+assert.equal(refRow.line.cameraBox.x,.11,'overlay keeps frame coordinates');
+const physical=[r('sana language first',.13,.15,.48,.03,15),r('tsubukushoro no neuro',.13,.35,.48,.03,15),r('rikahiro no rakachiro',.13,.55,.48,.03,15),r('nmeihero euro la now',.13,.75,.48,.03,15)];
+const zoomed=physical.map(r=>({...r,line:{...r.line,cameraBox:{x:(r.line.cameraBox.x-.04)/.9,y:(r.line.cameraBox.y-.04)/.9,w:r.line.cameraBox.w/.9,h:r.line.cameraBox.h/.9}}}));
+const zoomShift=affineAPI.pageAlignment(physical,zoomed);
+assert.ok(zoomShift&&Math.abs(zoomShift.sx-.9)<1e-8&&Math.abs(zoomShift.sy-.9)<1e-8);
+const clippedRows=R.map(r=>({...r,line:{...r.line,column:1}}));
+const tagged=affineAPI.markClippedObservations([...L.slice(0,3),...clippedRows]);
+assert.equal(tagged.filter(r=>r.clipped).length,3);
+const complete=r('right complete word',.83,.25,.45,.03,16,1);
+assert.equal(affineAPI.mergePageRows([tagged[3]],[complete]).rows.length,1);
+assert.ok(!affineAPI.mergePageRows([tagged[3]],[complete]).rows[0].clipped);
+console.log('PASS: crop transform, scale recovery, frame-local clip detection and full-row replacement');
