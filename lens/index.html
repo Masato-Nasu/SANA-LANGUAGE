@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB10</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB11</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -642,9 +642,12 @@ function samePageRow(a,b){
  // Strong geometric overlap identifies the same physical row even if a
  // different threshold shifts its left edge and yields quite different OCR.
  const strong=cy<=short*.52&&overlap>=narrow*.80&&narrow>=wide*.45;
- return strong||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
+ const sameText=readingSimilarity(a.line.sana,b.line.sana)>=.86||a.line.sana===b.line.sana&&a.line.sana.length>=8;
+ const textAligned=sameText&&cy<=Math.max(.009,short*.95)&&overlap>=narrow*.72&&narrow>=wide*.55;
+ const clippedPair=!!a.clipped!==!!b.clipped&&cy<=short*.55&&Math.abs(x.x-y.x)<.045&&overlap>=narrow*.80;
+ return strong||textAligned||clippedPair||(cy<=Math.max(.006,short*.55)&&Math.abs(x.x-y.x)<.045&&overlap>narrow*.55);
 }
-function rowMerit(r){const tokens=r.line.sana.trim().split(/\s+/),single=tokens.filter(t=>/^[a-z0-9?]$/i.test(t)).length;return r.known*2+r.ratio*20+r.line.quality*5-(r.line.unknown||0)*1.0-single*2}
+function rowMerit(r){const tokens=r.line.sana.trim().split(/\s+/),single=tokens.filter(t=>/^[a-z0-9?]$/i.test(t)).length;return r.known*2+r.ratio*20+r.line.quality*5-(r.line.unknown||0)*1.0-single*2-(r.clipped?12:0)}
 function pageGutter(rows){
  const left=rows.filter(r=>r.line.column===0&&rowBox(r).x+rowBox(r).w/2<.53);
  const right=rows.filter(r=>r.line.column===1&&rowBox(r).x+rowBox(r).w/2>.47);
@@ -741,11 +744,16 @@ function dedupePageRows(rows){
    const overlap=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
    const narrow=Math.min(a.w,b.w),wide=Math.max(a.w,b.w),short=Math.min(a.h,b.h);
    const sameGeometry=dy<=short*.52&&overlap>=narrow*.80&&narrow>=wide*.45;
-   return sameGeometry||(dy<=Math.max(.007,short*.65)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
+   return sameGeometry||(dy<=Math.max(.009,short*.95)&&overlap>narrow*.70&&(r.line.sana===q.line.sana||readingSimilarity(r.line.sana,q.line.sana)>=.82))
   });
   if(i<0)out.push(r);else if(rowMerit(r)>rowMerit(out[i]))out[i]={...r,orderBox:rowBox(out[i])};
  }
  return orderedPageRows(out)
+}
+function markClippedObservations(rows){
+ const split=pageGutter(rows),clipped=clippedPageColumn(rows,split);
+ if(clipped===null)return rows;
+ return rows.map(r=>rowColumn(r,split)===clipped?{...r,clipped:true}:r);
 }
 function translatePageParagraphs(rows,translate){
  const parts=[];let run=[],prev=null;
@@ -753,7 +761,7 @@ function translatePageParagraphs(rows,translate){
  const flush=()=>{if(run.length){parts.push(translate(run.join(" ")).text);run=[]}};
  let marked=false;
  for(const r of orderedPageRows(rows)){
-  if(clipped!==null&&rowColumn(r,split)===clipped){flush();if(!marked){parts.push("［…］（右段の一部が範囲外）");marked=true}prev=null;continue;}
+  if(r.clipped||clipped!==null&&rowColumn(r,split)===clipped){marked=true;continue;}
   const b=rowBox(r),p=prev&&rowBox(prev);
   if(p){
    const sameColumn=clipped!==null?rowColumn(r,split)===rowColumn(prev,split):Math.abs(b.x-p.x)<.13&&!(prev.line.column===1&&r.line.column===0);
@@ -762,7 +770,7 @@ function translatePageParagraphs(rows,translate){
   }
   run.push(r.line.sana);prev=r;
  }
- flush();return parts.join("\n")
+ flush();if(marked)parts.push("［…］（右段の一部が範囲外）");return parts.join("\n")
 }
 function compatiblePage(anchor,sig,geometry,g){
  if(!anchor)return true;
@@ -785,6 +793,27 @@ function pageAlignment(previous,current){
   if(opts.length&&(!opts[1]||opts[0].sim-opts[1].sim>=.08))pairs.push(opts[0]);
  }
  const unique=pairs.filter(p=>pairs.filter(q=>q.p===p.p).length===1);
+ // Model modest scale changes from several distinct text rows, never
+ // from one noisy bounding box.
+ if(unique.length>=4){
+  const median=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return (a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2};
+  const exact=unique.filter(p=>p.exact);
+  const pairsForScale=exact.length>=3?exact:unique,slopes=[];
+  const cy=r=>{const b=rowBox(r);return b.y+b.h/2};
+  for(let i=0;i<pairsForScale.length;i++)for(let j=i+1;j<pairsForScale.length;j++){
+   const a=pairsForScale[i],b=pairsForScale[j],distance=cy(b.c)-cy(a.c);
+   if(Math.abs(distance)>=.12){const sy=(cy(b.p)-cy(a.p))/distance;if(sy>=.85&&sy<=1.15)slopes.push(sy)}
+  }
+  if(slopes.length>=3){
+   const sy=median(slopes),sx=median(pairsForScale.map(p=>rowBox(p.p).w/rowBox(p.c).w).filter(x=>x>=.85&&x<=1.15));
+   if(Number.isFinite(sx)&&Math.abs(sx-sy)<=.06&&(Math.abs(sx-1)>.018||Math.abs(sy-1)>.018)){
+    const dx=median(pairsForScale.map(p=>rowBox(p.p).x-rowBox(p.c).x*sx)),dy=median(pairsForScale.map(p=>cy(p.p)-cy(p.c)*sy));
+    const inliers=pairsForScale.filter(p=>Math.abs(rowBox(p.p).x-rowBox(p.c).x*sx-dx)<=.025&&Math.abs(cy(p.p)-cy(p.c)*sy-dy)<=.012);
+    if(inliers.length>=3&&inliers.length>=pairsForScale.length*.7&&Math.abs(dx)<=.18&&Math.abs(dy)<=.18)return {sx,sy,dx,dy,matches:inliers.length};
+   }
+  }
+ }
+
  let best=[];for(const p of unique){const group=unique.filter(q=>Math.abs(q.dx-p.dx)<=.023&&Math.abs(q.dy-p.dy)<=.014);if(group.length>best.length)best=group}
  if(best.length<2|| !best.some((p,i)=>best.slice(i+1).some(q=>Math.abs(rowBox(p.p).y-rowBox(q.p).y)>.035||Math.abs(rowBox(p.p).x-rowBox(q.p).x)>.12)))return null;
  if(best.length===2&&!best.every(p=>p.exact))return null;
@@ -796,7 +825,7 @@ function shiftedPageDistance(anchor,sig,shift){
  if(anchor.length!==64*48||sig.length!==64*48)return Infinity;
  let sum=0,large=0,n=0;
  for(let y=0;y<48;y++)for(let x=0;x<64;x++){
-  const xx=x+shift.dx*64,yy=y+shift.dy*48;
+  const xx=x*(shift.sx||1)+shift.dx*64,yy=y*(shift.sy||1)+shift.dy*48;
   if(xx<0||xx>=63||yy<0||yy>=47)continue;
   const a=Math.floor(xx),b=Math.floor(yy),u=xx-a,v=yy-b;
   const value=(1-v)*((1-u)*anchor[b*64+a]+u*anchor[b*64+a+1])+v*((1-u)*anchor[(b+1)*64+a]+u*anchor[(b+1)*64+a+1]);
@@ -819,9 +848,17 @@ function visualPageAlignment(anchor,sig){
  }
  return best.d<=2.8&&best.d<=initial*.65?best:null;
 }
+function cropPageAlignment(geometry,g){
+ if(!geometry||!g||!geometry.width||!geometry.height)return null;
+ const sx=g.width/geometry.width,sy=g.height/geometry.height,dx=(g.left-geometry.left)/geometry.width,dy=(g.top-geometry.top)/geometry.height;
+ if(sx<.75||sx>1.25||sy<.75||sy>1.25||Math.abs(dx)>.2||Math.abs(dy)>.2)return null;
+ if(Math.abs(sx-1)<.008&&Math.abs(sy-1)<.008&&Math.abs(dx)<.008&&Math.abs(dy)<.008)return null;
+ return {sx,sy,dx,dy,matches:0,cropAligned:true};
+}
 function registerPage(anchor,sig,geometry,g,previous,current){
  if(!anchor)return {dx:0,dy:0,matches:0};
- const strict=compatiblePage(anchor,sig,geometry,g),shift=pageAlignment(previous,current);
+ const strict=compatiblePage(anchor,sig,geometry,g),shift=pageAlignment(previous,current),cropShift=cropPageAlignment(geometry,g);
+ if(cropShift){const distance=shiftedPageDistance(anchor,sig,cropShift);if(distance<=3.2&&distance+.45<pageDistance(anchor,sig))return cropShift;}
  if(shift&&geometry&&g&&["width","height"].every(k=>Math.abs(geometry[k]-g[k])<=.12)&&shiftedPageDistance(anchor,sig,shift)<=5.0)return shift;
  if(strict)return {dx:0,dy:0,matches:0};
  // Optical-only fallback is limited to cases where the text evidence is
@@ -831,7 +868,7 @@ function registerPage(anchor,sig,geometry,g,previous,current){
  return geometry&&g&&["width","height"].every(k=>Math.abs(geometry[k]-g[k])<=.045)?visualPageAlignment(anchor,sig):null;
 }
 function alignPageObservations(rows,shift){
- return rows.map(r=>{const b=r.line.cameraBox;return {...r,orderBox:{...b,x:b.x+shift.dx,y:b.y+shift.dy}}});
+ return rows.map(r=>{const b=r.line.cameraBox;return {...r,orderBox:{...b,x:b.x*(shift.sx||1)+shift.dx,y:b.y*(shift.sy||1)+shift.dy,w:b.w*(shift.sx||1),h:b.h*(shift.sy||1)}}});
 }
 let opticalRecovery=false;
 async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!engine)return;if(busy||englishBusy||pointers.size||$("settingsDialog").open){scheduleLive(180);return}
@@ -851,14 +888,14 @@ async function liveTick(epoch){if(!liveRunning||epoch!==liveEpoch||!stream||!eng
  fusionTracks=[];previousLive=[];positionedLines=[];positionGeometry=null;liveStale=!!japanese;render();
  status("翻訳を自動保持中 · 紙面を再確認しています（別の紙面は「次を読む」）");return
  }
- if(Math.abs(shift.dx)>.015||Math.abs(shift.dy)>.012)fusionTracks=[];
+ if(Math.abs(shift.dx)>.015||Math.abs(shift.dy)>.012||Math.abs((shift.sx||1)-1)>.02||Math.abs((shift.sy||1)-1)>.02)fusionTracks=[];
  const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===30;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=fused.lines}else{fusionTracks=[];result.lines=original;}
  // Current-frame overlays only; accumulate verified portions separately.
  const integrated=result.lines.filter(l=>(l.fusedFrames||1)>1).length;
- const readings=result.lines.map(line=>({line,...quickPreview(line.sana)}));
+ const readings=markClippedObservations(result.lines.map(line=>({line,...quickPreview(line.sana)})));
  if(SanaOptics.needsOpticalRecovery(result.detected,result.diagnostics,readings))opticalRecovery=true;
  const accepted=readings.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
- positionedLines=accepted.filter(r=>r.text);positionGeometry=img.cameraGeometry;
+ positionedLines=accepted.filter(r=>r.text&&!r.clipped);positionGeometry=img.cameraGeometry;
  previousLive=result.lines;
  if(accepted.length){
   if(!pageAnchor){pageAnchor=sig.slice();pageGeometry={...g};pageColumnCount=result.columns}
@@ -1105,5 +1142,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab10",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab11",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
