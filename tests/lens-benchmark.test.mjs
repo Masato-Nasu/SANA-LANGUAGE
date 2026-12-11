@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab8/);
+assert.match(html,/lens-r30-lab9/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -143,3 +143,20 @@ assert.equal(await detailReader({},fakeOptics,{},()=>Promise.resolve(),()=>true)
 assert.match(html,/id="saveCropTop"/);assert.match(html,/\$\("saveCropTop"\)\.onclick=\$\("saveCrop"\)\.onclick/);
 assert.match(html,/await readDetailedParagraph\(img,SanaOptics,engine/);
 console.log('PASS: bounded detailed multi-pass, cancellation and prominent local PNG action');
+
+// The final row of a left column must precede all right-column fragments,
+// even when earlier optical passes assigned every row column=0.
+const ordering=new Function(html.slice(html.indexOf('function rowBox('),html.indexOf('function compatiblePage('))+html.slice(html.indexOf('function readingSimilarity('),html.indexOf('function readingScore('))+';return {orderedPageRows,translatePageParagraphs,pageGutter,clippedPageColumn}')();
+const L=[r('left first',.12,.25,.52,.03,8),r('left middle',.12,.32,.54,.03,8),r('left final',.12,.39,.53,.03,8),r('left tail',.12,.84,.78,.03,8)];
+const R=[r('right fragment one',.83,.25,.17,.03,8),r('right fragment two',.83,.32,.17,.03,8),r('right fragment three',.83,.39,.17,.03,8)];
+const mixedRows=[L[0],R[0],L[1],R[1],L[2],R[2],L[3]];
+assert.deepEqual(ordering.orderedPageRows(mixedRows).map(r=>r.line.sana),[...L,...R].map(r=>r.line.sana));
+const output=ordering.translatePageParagraphs(mixedRows,s=>({text:s}));
+assert.ok(output.includes('left tail'));
+assert.ok(output.includes('右段の一部が範囲外'));
+assert.ok(!output.includes('right fragment'));
+const fullRight=R.map((r,i)=>({...r,line:{...r.line,column:1,cameraBox:{...r.line.cameraBox,x:.65,w:.30}}}));
+const fullLeft=L.slice(0,3).map(r=>({...r,line:{...r.line,cameraBox:{...r.line.cameraBox,x:.05,w:.44}}}));
+const fullOutput=ordering.translatePageParagraphs([...fullLeft,...fullRight],s=>({text:s}));
+assert.ok(fullOutput.includes('right fragment')&&!fullOutput.includes('範囲外'));
+console.log('PASS: recover column order without labels, preserve terminal left row, identify clipped right column');
