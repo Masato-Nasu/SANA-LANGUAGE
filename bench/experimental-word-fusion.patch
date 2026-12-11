@@ -1,0 +1,81 @@
+--- a/lens/index.html
++++ b/lens/index.html
+@@ -568,7 +568,36 @@
+    if(q.ratio<.68||q.known<read.known+3||q.ratio<read.ratio+.10)continue;
+    winner={...a,column:base.column,box:base.box,cameraBox:base.cameraBox};read=q;
+   }
++  // Compare measured tokens, only when the entire word-grid aligns.
++  const pool=[base,...alternatives],words=winner.sana.split(" "),offsets=[];let off=0;
++  for(const w of words){offsets.push(off);off+=w.length;}
++  let evidence=winner.evidence?winner.evidence.slice():null,changed=0;
++  for(let i=0;i<words.length;i++){
++   const w=words[i];if(w.length<5||!/[a-z?]/i.test(w))continue;
++   const q=quickPreview(w);if(q.ratio>=.65)continue;
++   const candidates=new Map();
++   for(const a of pool){
++    const aw=a.sana.split(" ");if(aw.length!==words.length||aw.some((t,j)=>t.length!==words[j].length)||a.quality<winner.quality-.035)continue;
++    const t=aw[i];if(t===w||!/^[a-z?-]+[.,!?]?$/i.test(t))continue;
++    let differences=0;for(let k=0;k<t.length;k++)if(t[k]!==w[k])differences++;
++    if(differences>2)continue;
++    const v=quickPreview(t);if(v.ratio<.95||v.known<q.known+3)continue;
++    candidates.set(t,a);
++   }
++   if(candidates.size!==1)continue;
++   const [t,a]=candidates.entries().next().value;
++   words[i]=t;changed++;
++   if(evidence&&a.evidence&&evidence.length===a.evidence.length)for(let k=0;k<t.length;k++)evidence[offsets[i]+k]=a.evidence[offsets[i]+k];else evidence=null;
++  }
++  if(changed){const sana=words.join(" ");return {...winner,sana,evidence,unknown:(sana.match(/\?/g)||[]).length};}
+   return winner;
++ });
++}
++function preferVerifiedFusion(original,fused){
++ return fused.map((line,i)=>{
++  const raw=original[i];if(!raw||raw.sana===line.sana||!line.fusedChanges)return line;
++  const a=quickPreview(raw.sana),b=quickPreview(line.sana);
++  return a.known>=b.known+3&&a.ratio>=b.ratio+.10?raw:line;
+  });
+ }
+ function pageDistance(a,b){
+@@ -794,7 +823,7 @@
+  status("翻訳を自動保持中 · 紙面を再確認しています（別の紙面は「次を読む」）");return
+  }
+  if(Math.abs(shift.dx)>.015||Math.abs(shift.dy)>.012)fusionTracks=[];
+- const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===30;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=fused.lines}else{fusionTracks=[];result.lines=original;}
++ const original=result.lines;const fusionReady=typeof SanaOptics.fuseLiveFrames==="function"&&SanaOptics.version===30;if(fusionReady){const fused=SanaOptics.fuseLiveFrames(fusionTracks,original,engine);fusionTracks=fused.tracks;result.lines=preferVerifiedFusion(original,fused.lines)}else{fusionTracks=[];result.lines=original;}
+  // Current-frame overlays only; accumulate verified portions separately.
+  const integrated=result.lines.filter(l=>(l.fusedFrames||1)>1).length;
+  const readings=result.lines.map(line=>({line,...quickPreview(line.sana)}));
+@@ -932,7 +961,7 @@
+   const result=optics.liveRead(img,decoder,phase,recovery);
+   const lines=selectOpticalRows(result.lines);
+   const fused=optics.fuseLiveFrames(tracks,lines,decoder);tracks=fused.tracks;
+-  const readings=fused.lines.map(line=>({line,...quickPreview(line.sana)}));
++  const readings=preferVerifiedFusion(lines,fused.lines).map(line=>({line,...quickPreview(line.sana)}));
+   if(optics.needsOpticalRecovery(result.detected,result.diagnostics,readings))recovery=true;
+   const accepted=readings.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
+   rows=dedupePageRows(mergePageRows(rows,accepted).rows);truncated=truncated||result.truncated;
+--- a/bench/evaluate-phases.mjs
++++ b/bench/evaluate-phases.mjs
+@@ -27,7 +27,8 @@
+    const res=root.SanaOptics.liveRead(source,{segMaskOf:x=>masks[x]||0},phase,recovery);
+    if(ui.includes("function selectOpticalRows("))res.lines=c.selectOpticalRows(res.lines);
+    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
+-   const rows=fused.lines.map(line=>({line,...c.quickPreview(line.sana)}));
++   const selected=ui.includes("function preferVerifiedFusion(")?c.preferVerifiedFusion(res.lines,fused.lines):fused.lines;
++   const rows=selected.map(line=>({line,...c.quickPreview(line.sana)}));
+    if(root.SanaOptics.needsOpticalRecovery?.(res.detected,res.diagnostics,rows))recovery=true;
+    const accepted=rows.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
+    pageRows=c.dedupePageRows(c.mergePageRows(pageRows,accepted).rows);
+--- a/bench/evaluate-motion.mjs
++++ b/bench/evaluate-motion.mjs
+@@ -39,7 +39,8 @@
+    if(!shift){stats.held++;tracks=[];continue}if(shift.matches)stats.recovered++;
+    if(Math.abs(shift.dx)>.015||Math.abs(shift.dy)>.012)tracks=[];
+    const fused=root.SanaOptics.fuseLiveFrames(tracks,res.lines,{segMaskOf:x=>masks[x]||0});tracks=fused.tracks;
+-   const read=fused.lines.map(line=>({line,...c.quickPreview(line.sana)}));
++   const selected=ui.includes("function preferVerifiedFusion(")?c.preferVerifiedFusion(res.lines,fused.lines):fused.lines;
++   const read=selected.map(line=>({line,...c.quickPreview(line.sana)}));
+    if(!has){phase++;if(root.SanaOptics.needsOpticalRecovery(res.detected,res.diagnostics,read))recovery=true}
+    const accepted=read.filter(r=>r.line.quality>=.84&&(r.known>=3||r.known>=2&&r.line.quality>=.92)&&r.line.cameraBox);
+    if(accepted.length&&!anchor)anchor=sig;
