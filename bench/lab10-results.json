@@ -1,0 +1,207 @@
+{
+  "glyph-model-train": [
+    {
+      "train": 14487,
+      "holdout": 4158,
+      "mask_accuracy": 0.8677248677248677,
+      "iterations": 21
+    }
+  ],
+  "glyph-model-second-holdout": [
+    {
+      "test": 4183,
+      "mask_accuracy": 0.8651685393258427,
+      "high_confidence_count": 2013,
+      "high_confidence_accuracy": 0.9920516641828118
+    }
+  ],
+  "ml-hybrid-independent240": [
+    {
+      "engine": "hybrid",
+      "images": 240,
+      "chars": 16318,
+      "errors": 2927,
+      "wordErrors": 347,
+      "words": 2292,
+      "retained": 362,
+      "ms": 47328.76777399998,
+      "CER": 0.17937247211668098,
+      "WER": 0.15139616055846422,
+      "meanMs": 197.20319905833324
+    }
+  ],
+  "ml-hybrid-120": [
+    {
+      "engine": "hybrid",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1284,
+      "wordErrors": 153,
+      "words": 1157,
+      "retained": 185,
+      "ms": 25585.83353200001,
+      "CER": 0.1554667635306938,
+      "WER": 0.13223854796888504,
+      "meanMs": 213.21527943333342
+    }
+  ],
+  "ml-final-1819-fixed": [
+    {
+      "engine": "lab10",
+      "images": 4,
+      "chars": 860,
+      "errors": 51,
+      "wordErrors": 10,
+      "words": 130,
+      "retained": 38,
+      "ms": 5896.092286,
+      "CER": 0.05930232558139535,
+      "WER": 0.07692307692307693,
+      "meanMs": 1474.0230715
+    }
+  ],
+  "ml-final-1617-fixed": [
+    {
+      "engine": "lab10",
+      "images": 3,
+      "chars": 643,
+      "errors": 26,
+      "wordErrors": 7,
+      "words": 97,
+      "retained": 29,
+      "ms": 7407.760061,
+      "CER": 0.04043545878693624,
+      "WER": 0.07216494845360824,
+      "meanMs": 2469.2533536666665
+    }
+  ],
+  "ml-final-latest-fixed": [
+    {
+      "engine": "lab10",
+      "images": 1,
+      "chars": 291,
+      "errors": 0,
+      "wordErrors": 0,
+      "words": 46,
+      "retained": 13,
+      "ms": 2454.461673,
+      "CER": 0,
+      "WER": 0,
+      "meanMs": 2454.461673
+    }
+  ],
+  "ml-hybrid-1819-motion": [
+    {
+      "engine": "hybrid",
+      "images": 4,
+      "chars": 860,
+      "errors": 52,
+      "retained": 38,
+      "held": 7,
+      "recovered": 36,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.06046511627906977
+    }
+  ],
+  "ml-hybrid-1617-motion": [
+    {
+      "engine": "hybrid",
+      "images": 3,
+      "chars": 643,
+      "errors": 44,
+      "retained": 28,
+      "held": 19,
+      "recovered": 8,
+      "switchedAccepted": 0,
+      "crossPageChecks": 4,
+      "CER": 0.06842923794712286
+    }
+  ],
+  "ml-hybrid-lowmotion": [
+    {
+      "engine": "hybrid",
+      "images": 2,
+      "chars": 512,
+      "errors": 24,
+      "retained": 22,
+      "held": 6,
+      "recovered": 9,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.046875
+    }
+  ],
+  "ml-hybrid-latest-motion": [
+    {
+      "engine": "hybrid",
+      "images": 1,
+      "chars": 291,
+      "errors": 1,
+      "retained": 13,
+      "held": 1,
+      "recovered": 7,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.003436426116838488
+    }
+  ],
+  "ml-independent240": [
+    {
+      "engine": "lab9",
+      "images": 240,
+      "chars": 16318,
+      "errors": 2927,
+      "wordErrors": 348,
+      "words": 2292,
+      "retained": 362,
+      "ms": 47974.41853800003,
+      "CER": 0.17937247211668098,
+      "WER": 0.1518324607329843,
+      "meanMs": 199.8934105750001
+    },
+    {
+      "engine": "ml",
+      "images": 240,
+      "chars": 16318,
+      "errors": 2927,
+      "wordErrors": 347,
+      "words": 2292,
+      "retained": 362,
+      "ms": 49172.64727299987,
+      "CER": 0.17937247211668098,
+      "WER": 0.15139616055846422,
+      "meanMs": 204.88603030416613
+    }
+  ],
+  "ml-hybrid-ellipse2-left": [
+    {
+      "engine": "hybrid",
+      "images": 1,
+      "chars": 291,
+      "errors": 28,
+      "wordErrors": 11,
+      "words": 46,
+      "retained": 12,
+      "ms": 978.332578,
+      "CER": 0.09621993127147767,
+      "WER": 0.2391304347826087,
+      "meanMs": 978.332578
+    }
+  ],
+  "ml-hybrid-flower-screenshot": [
+    {
+      "engine": "hybrid",
+      "images": 1,
+      "chars": 221,
+      "errors": 1,
+      "wordErrors": 1,
+      "words": 34,
+      "retained": 10,
+      "ms": 844.192937,
+      "CER": 0.004524886877828055,
+      "WER": 0.029411764705882353,
+      "meanMs": 844.192937
+    }
+  ]
+}
