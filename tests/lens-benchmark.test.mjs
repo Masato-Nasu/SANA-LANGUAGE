@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab7/);
+assert.match(html,/lens-r30-lab8/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -129,3 +129,17 @@ assert.match(html,/lastFingerprint=sig;lastFullCheck=now;lastCrop=img/);
 assert.match(html,/showModal\(\);refreshDiagnosticCrop\(\)/);
 assert.match(html,/function clearResults\(\)\{lastCrop=null;refreshDiagnosticCrop\(\)/);
 console.log('PASS: measured candidate selection, optical thresholds, live diagnostic PNG availability and reset');
+
+// Detailed capture must use the same bounded multi-pass reader, not the
+// old one-shot scan, and cancel cleanly when a new reading starts.
+const detailCode=html.slice(html.indexOf('async function readDetailedParagraph('),html.indexOf('function showParagraph('));
+const detailReader=new Function('selectOpticalRows','quickPreview',html.slice(html.indexOf('function pageDistance('),html.indexOf('function compatiblePage('))+html.slice(html.indexOf('function readingSimilarity('),html.indexOf('function readingScore('))+detailCode+';return readDetailedParagraph')(x=>x,s=>({known:s.length,ratio:1,text:s}));
+let phases=[];
+const fakeOptics={liveRead:(img,d,phase,recovery)=>{phases.push([phase,recovery]);return {lines:[{sana:'sana text',quality:.96,cameraBox:{x:.1,y:.2,w:.5,h:.04},column:0}],detected:1,diagnostics:{}}},fuseLiveFrames:(tracks,lines)=>({tracks,lines}),needsOpticalRecovery:()=>true};
+const detail=await detailReader({},fakeOptics,{});
+assert.equal(detail.lines.length,1);assert.equal(detail.lines[0].best.sana,'sana text');
+assert.deepEqual(phases,[[0,false],[1,true],[2,true],[3,true],[4,true],[5,true]]);
+assert.equal(await detailReader({},fakeOptics,{},()=>Promise.resolve(),()=>true),null);
+assert.match(html,/id="saveCropTop"/);assert.match(html,/\$\("saveCropTop"\)\.onclick=\$\("saveCrop"\)\.onclick/);
+assert.match(html,/await readDetailedParagraph\(img,SanaOptics,engine/);
+console.log('PASS: bounded detailed multi-pass, cancellation and prominent local PNG action');
