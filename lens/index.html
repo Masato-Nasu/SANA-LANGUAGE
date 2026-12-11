@@ -12,7 +12,7 @@ header{flex:none;gap:8px;padding:3px 0;min-width:0}header h1{font-size:19px;lett
 .sheet{color:#e6ece3;background:#141916;border:1px solid #58695d;border-radius:12px;padding:0;width:min(95vw,600px);max-width:calc(100vw - 16px);max-height:88vh;max-height:88dvh;overflow:hidden}.sheet[open]{display:flex;flex-direction:column}.sheet::backdrop{background:#050805c9}.sheetHead{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid #48524b}.sheetHead h2{font-size:16px;color:#e6ece3;letter-spacing:0;margin:0}.sheetHead button{min-height:44px;padding:6px 12px}.sheetBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:10px 12px 16px}.sheetBody .advanced{border:0;padding:0;margin:0}.sheetBody footer{margin:8px 0 0}.sheetBody .bar{margin:8px 0}.sheetBody #historyPanel{margin:0}.sheetBody .historyItem{padding:10px 0}.sheetBody .historyItem p{font-size:15px}.sheetBody .historyItem button{min-height:44px}.sheetFooter{flex:none;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid #48524b;margin:0}.sheetFooter .bar{margin:0}.file{min-height:44px}
 @media(max-height:440px) and (orientation:landscape){main{gap:4px;padding:4px 8px}.resultPanel{max-height:22dvh;padding:4px 8px}.actionDock button{min-height:44px}header{padding:0}header h1{font-size:16px}}
 </style></head><body><main>
-<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB5</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
+<header><div><h1>SANA LENS</h1><small>30 / ALPHA · LAB6</small></div><div class="headerActions"><button id="openHistory" aria-haspopup="dialog">履歴（0）</button><button id="openSettings" aria-haspopup="dialog">設定</button></div></header>
 <div class="languageSwitch" aria-label="翻訳言語"><button id="ja" class="primary" aria-pressed="true">日本語</button><button id="en" aria-pressed="false">English</button></div>
 <div class="viewer"><div id="empty" class="empty">6SEG文字を枠に合わせてください<br><small>図版・見出し・ページの縁は避けてください</small></div><div class="surface" id="surface" hidden><video id="video" playsinline muted hidden></video><canvas id="still" hidden></canvas><div class="guide" id="guide"></div><div id="overlay" class="overlay" hidden></div><div id="lineOverlay" class="lineOverlay" hidden aria-hidden="true"></div></div></div>
 
@@ -127,16 +127,16 @@ function pageLayout(original,recovery=false){
  const smooth=new Float64Array(w),radius=Math.max(2,Math.round(w*.007));
  for(let x=0;x<w;x++){let n=0,k=0;for(let j=Math.max(0,x-radius);j<=Math.min(w-1,x+radius);j++){n+=counts[j];k++}smooth[x]=n/k}
  const median=med(Array.from(smooth).filter(v=>v>1));
- const low=Uint8Array.from(smooth,(v,x)=>x>w*.22&&x<w*.78&&v<=Math.max(1.8,median*.18)?1:0);
+ const low=Uint8Array.from(smooth,(v,x)=>x>w*(recovery?.12:.22)&&x<w*(recovery?.88:.78)&&v<=Math.max(1.8,median*.18)?1:0);
  const candidates=runs(low,1).filter(([l,r])=>r-l>=Math.max(4,w*.009)).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
  let split=null;
  for(const [l,r] of candidates){
   const x=Math.round((l+r)/2);
   const left=extract(mask,w,h,0,0,x,h),right=extract(mask,w,h,x,0,w,h);
   const A=paragraphBands(left),B=paragraphBands(right);
-  if(A.length<3||B.length<3)continue;
+  const outer=x<w*.22||x>w*.78;if(A.length<(outer?5:3)||B.length<(outer?5:3))continue;
   const leftInk=counts.slice(0,x).reduce((a,b)=>a+b,0),rightInk=counts.slice(x).reduce((a,b)=>a+b,0);
-  if(Math.min(leftInk,rightInk)<Math.max(leftInk,rightInk)*.20)continue;
+  if(Math.min(leftInk,rightInk)<Math.max(leftInk,rightInk)*(outer?.12:.20))continue;
   const top=Math.max(A[0].top,B[0].top),bottom=Math.min(A.at(-1).bottom,B.at(-1).bottom);
   if(bottom-top<h*.15)continue;
   split={x,l,r};break;
@@ -678,11 +678,31 @@ function shiftedPageDistance(anchor,sig,shift){
  }
  return n<64*48*.65?Infinity:(sum+large*6)/n;
 }
+function visualPageAlignment(anchor,sig){
+ const initial=pageDistance(anchor,sig),candidates=[];
+ if(initial<=3.2)return null;
+ for(let y=-3;y<=3;y++)for(let x=-4;x<=4;x++){
+  const p={dx:x/64,dy:y/48,matches:0},d=shiftedPageDistance(anchor,sig,p);candidates.push({...p,d});
+ }
+ candidates.sort((a,b)=>a.d-b.d);let best=candidates[0];
+ const separated=candidates.find(p=>Math.abs(p.dx-best.dx)>1.1/64||Math.abs(p.dy-best.dy)>1.1/48);
+ if(!separated||separated.d-best.d<.7)return null;
+ const origin=best;
+ for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
+  const p={dx:origin.dx+x*.5/64,dy:origin.dy+y*.5/48,matches:0},d=shiftedPageDistance(anchor,sig,p);if(d<best.d)best={...p,d};
+ }
+ return best.d<=2.8&&best.d<=initial*.65?best:null;
+}
 function registerPage(anchor,sig,geometry,g,previous,current){
  if(!anchor)return {dx:0,dy:0,matches:0};
  const strict=compatiblePage(anchor,sig,geometry,g),shift=pageAlignment(previous,current);
  if(shift&&geometry&&g&&["width","height"].every(k=>Math.abs(geometry[k]-g[k])<=.12)&&shiftedPageDistance(anchor,sig,shift)<=5.0)return shift;
- return strict?{dx:0,dy:0,matches:0}:null;
+ if(strict)return {dx:0,dy:0,matches:0};
+ // Optical-only fallback is limited to cases where the text evidence is
+ // too sparse to identify the page. Never override conflicting strong rows.
+ const reliable=rows=>rows.filter(r=>r.known>=4&&r.ratio>=.65&&r.line.quality>=.84&&r.line.sana.replace(/[^a-z0-9]/gi,"").length>=12).length;
+ if(reliable(previous)>=2&&reliable(current)>=2)return null;
+ return geometry&&g&&["width","height"].every(k=>Math.abs(geometry[k]-g[k])<=.045)?visualPageAlignment(anchor,sig):null;
 }
 function alignPageObservations(rows,shift){
  return rows.map(r=>{const b=r.line.cameraBox;return {...r,orderBox:{...b,x:b.x+shift.dx,y:b.y+shift.dy}}});
@@ -929,5 +949,5 @@ $("closeSettings").onclick=()=>$("settingsDialog").close();
 $("exportHistory").onclick=()=>{if(!history.length)return;const text=history.map(e=>new Date(e.at).toLocaleString()+" / 暫定翻訳\n"+e.ja+"\nSANA: "+e.sana).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="SANA-LENS-history.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
 $("clearHistory").onclick=()=>{if(confirm("読取履歴をすべて消去しますか？")){history=[];activeReading=null;saveHistory();updateHistory()}};
 updateHistory();
-if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab5",{scope:"../",updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("../sw.js?v=lens-r30-lab6",{scope:"../",updateViaCache:"none"}).catch(()=>{});
 </script></body></html>
