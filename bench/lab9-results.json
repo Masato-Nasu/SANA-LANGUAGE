@@ -1,0 +1,73 @@
+{
+  "ellipse4-motion-before": [
+    {
+      "engine": "lab8",
+      "images": 1,
+      "chars": 291,
+      "errors": 3,
+      "retained": 13,
+      "held": 5,
+      "recovered": 0,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.010309278350515464
+    }
+  ],
+  "lab9-final-ellipse4": [
+    {
+      "engine": "lab9",
+      "images": 1,
+      "chars": 291,
+      "errors": 3,
+      "retained": 13,
+      "held": 5,
+      "recovered": 0,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.010309278350515464
+    }
+  ],
+  "lab9-final-120": [
+    {
+      "engine": "lab9",
+      "images": 120,
+      "chars": 8259,
+      "errors": 1284,
+      "wordErrors": 153,
+      "words": 1157,
+      "retained": 185,
+      "ms": 24344.03935,
+      "CER": 0.1554667635306938,
+      "WER": 0.13223854796888504,
+      "meanMs": 202.86699458333334
+    }
+  ],
+  "lab9-final-1819": [
+    {
+      "engine": "lab9",
+      "images": 4,
+      "chars": 860,
+      "errors": 52,
+      "retained": 38,
+      "held": 7,
+      "recovered": 36,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.06046511627906977
+    }
+  ],
+  "lab9-final-1617": [
+    {
+      "engine": "lab9",
+      "images": 3,
+      "chars": 643,
+      "errors": 65,
+      "retained": 27,
+      "held": 19,
+      "recovered": 8,
+      "switchedAccepted": 0,
+      "crossPageChecks": 4,
+      "CER": 0.10108864696734059
+    }
+  ]
+}
