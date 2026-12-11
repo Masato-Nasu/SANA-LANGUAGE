@@ -1,0 +1,164 @@
+{
+  "lab12-latest": [
+    {
+      "engine": "lab11",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    },
+    {
+      "engine": "lab12",
+      "images": 1,
+      "chars": 291,
+      "errors": 2,
+      "retained": 13,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.006872852233676976
+    }
+  ],
+  "lab12-stress-latest": [
+    {
+      "engine": "lab11",
+      "images": 1,
+      "chars": 291,
+      "errors": 1,
+      "retained": 13,
+      "held": 5,
+      "recovered": 7,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.003436426116838488
+    },
+    {
+      "engine": "lab12",
+      "images": 1,
+      "chars": 291,
+      "errors": 1,
+      "retained": 13,
+      "held": 5,
+      "recovered": 7,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.003436426116838488
+    }
+  ],
+  "lab12-drift-latest": [
+    {
+      "engine": "lab11",
+      "images": 1,
+      "chars": 291,
+      "errors": 90,
+      "retained": 17,
+      "held": 6,
+      "recovered": 4,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.30927835051546393
+    },
+    {
+      "engine": "lab12",
+      "images": 1,
+      "chars": 291,
+      "errors": 48,
+      "retained": 15,
+      "held": 5,
+      "recovered": 4,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.16494845360824742
+    }
+  ],
+  "lab12-refined-drift": [
+    {
+      "engine": "lab12",
+      "images": 1,
+      "chars": 291,
+      "errors": 24,
+      "retained": 14,
+      "held": 5,
+      "recovered": 4,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.08247422680412371
+    }
+  ],
+  "lab12-weak-drift": [
+    {
+      "engine": "lab12",
+      "images": 1,
+      "chars": 291,
+      "errors": 75,
+      "retained": 16,
+      "held": 5,
+      "recovered": 2,
+      "switchedAccepted": 0,
+      "crossPageChecks": 0,
+      "CER": 0.25773195876288657
+    }
+  ],
+  "lab12-refined-crop1819": [
+    {
+      "engine": "lab12",
+      "images": 4,
+      "chars": 860,
+      "errors": 1,
+      "retained": 40,
+      "held": 8,
+      "recovered": 31,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.0011627906976744186
+    }
+  ],
+  "lab12-refined-croplow": [
+    {
+      "engine": "lab12",
+      "images": 2,
+      "chars": 512,
+      "errors": 5,
+      "retained": 23,
+      "held": 0,
+      "recovered": 1,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.009765625
+    }
+  ],
+  "lab12-refined-scale1819": [
+    {
+      "engine": "lab12",
+      "images": 4,
+      "chars": 860,
+      "errors": 1,
+      "retained": 40,
+      "held": 8,
+      "recovered": 35,
+      "switchedAccepted": 0,
+      "crossPageChecks": 8,
+      "CER": 0.0011627906976744186
+    }
+  ],
+  "lab12-refined-scalelow": [
+    {
+      "engine": "lab12",
+      "images": 2,
+      "chars": 512,
+      "errors": 5,
+      "retained": 23,
+      "held": 6,
+      "recovered": 8,
+      "switchedAccepted": 0,
+      "crossPageChecks": 2,
+      "CER": 0.009765625
+    }
+  ]
+}
