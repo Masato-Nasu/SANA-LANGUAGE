@@ -1,0 +1,73 @@
+{
+  "detail": {
+    "engine": "detail",
+    "images": 6,
+    "chars": 1307,
+    "errors": 4,
+    "wordErrors": 3,
+    "words": 194,
+    "retained": 61,
+    "ms": 14255.206132000001,
+    "CER": 0.00306044376434583,
+    "WER": 0.015463917525773196,
+    "meanMs": 2375.8676886666667
+  },
+  "drift": {
+    "engine": "lab13",
+    "images": 6,
+    "chars": 1307,
+    "errors": 1,
+    "retained": 61,
+    "held": 24,
+    "recovered": 98,
+    "switchedAccepted": 0,
+    "crossPageChecks": 26,
+    "CER": 0.0007651109410864575
+  },
+  "synthetic77201": {
+    "engine": "lab13",
+    "images": 120,
+    "chars": 8249,
+    "errors": 1332,
+    "wordErrors": 170,
+    "words": 1174,
+    "retained": 184,
+    "ms": 21823.293144999992,
+    "CER": 0.16147411807491818,
+    "WER": 0.14480408858603067,
+    "meanMs": 181.86077620833328
+  },
+  "synthetic928173": {
+    "engine": "lab13",
+    "images": 144,
+    "chars": 8485,
+    "errors": 1514,
+    "wordErrors": 169,
+    "words": 1171,
+    "retained": 223,
+    "ms": 28487.290191000015,
+    "CER": 0.1784325279905716,
+    "WER": 0.1443210930828352,
+    "meanMs": 197.82840410416676
+  },
+  "lab12ScreenReplay": {
+    "lines": [
+      19,
+      19,
+      15,
+      20
+    ],
+    "distinctBodySequences": 4,
+    "CER": null
+  },
+  "lab13ScreenReplay": {
+    "lines": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "distinctBodySequences": 1,
+    "CER": null
+  }
+}

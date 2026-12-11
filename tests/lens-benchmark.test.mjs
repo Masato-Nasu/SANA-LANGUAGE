@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab12/);
+assert.match(html,/lens-r30-lab13/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -230,3 +230,17 @@ for(let id=2;id<=120;id++){
 assert.equal(repeated.length,2);
 assert.ok(repeated.every(a=>a.framesSeen.length===64&&a.framesSeen.at(-1)===120));
 console.log('PASS: shared observations, repeated print and bounded 120-frame provenance');
+
+// An isolated, longer reading at the same location must not win permanently.
+const repeat=observed(.3,1,'ritoro ga rasoro mu butose.');
+let voted=[observed(.3,2,'ritoro ga rasoro mu butose. te')];
+for(let id=3;id<=16;id++)voted=geometry.mergePageRows(voted,[{...repeat,framesSeen:[id]}]).rows;
+assert.equal(voted.length,1);
+assert.equal(voted[0].line.sana,repeat.line.sana);
+assert.equal(voted[0].recent.length,12);
+const established=[.1,.3,.5].map(y=>({...observed(y,1),framesSeen:[1,2,3]}));
+const weak={...observed(.323,4,'ik1rru mm0??'),ratio:.23};
+assert.equal(geometry.dedupePageRows([...established,weak]).length,3);
+assert.equal(geometry.dedupePageRows([...established,{...weak,framesSeen:[2]}]).length,4);
+assert.equal(geometry.dedupePageRows([...established,{...weak,line:{...weak.line,cameraBox:{...weak.line.cameraBox,y:.75}}}]).length,4);
+console.log('PASS: measured candidate voting, isolated collision, real adjacent and distant lines');
