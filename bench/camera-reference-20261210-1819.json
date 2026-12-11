@@ -1,0 +1,228 @@
+{
+  "notes": "Evaluation only; cropped private images are not distributed. Labels from exact public SVG vector segment geometry; canonical optical aliases.",
+  "photo_samples": [
+    {
+      "file": "1000025481.jpg.gray",
+      "width": 895,
+      "height": 685,
+      "rows": [
+        {
+          "text": "ioli-vani no tsubukushoro"
+        },
+        {
+          "text": "no haro na raitali la"
+        },
+        {
+          "text": "rugarohise-vami, rikahiro"
+        },
+        {
+          "text": "mu rukeuse. haro no kanaro"
+        },
+        {
+          "text": "la na zumiro ya tsushiburo"
+        },
+        {
+          "text": "mu bukohase isoholi"
+        },
+        {
+          "text": "rotsuro ga"
+        },
+        {
+          "text": "rugarohise-vira."
+        },
+        {
+          "text": "ridomiro no haro na"
+        },
+        {
+          "text": "rikahiro no rakachiro mu"
+        }
+      ],
+      "page": 18,
+      "crop": [
+        305,
+        450,
+        1200,
+        1135
+      ]
+    },
+    {
+      "file": "1000025482.jpg.gray",
+      "width": 820,
+      "height": 620,
+      "rows": [
+        {
+          "text": "ukatsuse-vami, zumiro te"
+        },
+        {
+          "text": "sotankasanniro kara utooro"
+        },
+        {
+          "text": "mu rukutsuse. kono"
+        },
+        {
+          "text": "kuratahase-vami mu"
+        },
+        {
+          "text": "iseugorikahiro te buyose."
+        },
+        {
+          "text": "sosanro mo rujiushose."
+        },
+        {
+          "text": "haro no nmeuhyoro la na"
+        },
+        {
+          "text": "kikuro no riidero la"
+        },
+        {
+          "text": "ruwakakase nasachili naaro"
+        },
+        {
+          "text": "ga ruase."
+        }
+      ],
+      "page": 18,
+      "crop": [
+        280,
+        550,
+        1100,
+        1170
+      ]
+    },
+    {
+      "file": "1000025483.jpg.gray",
+      "width": 790,
+      "height": 625,
+      "rows": [
+        {
+          "text": "naharo na tsubukushoro ga"
+        },
+        {
+          "text": "shishuaro mu rukutsuse"
+        },
+        {
+          "text": "fatameno nkakiiro core."
+        },
+        {
+          "text": "naharo la na mazamasaali"
+        },
+        {
+          "text": "adna chitakaro ya roiro ga"
+        },
+        {
+          "text": "ruase."
+        },
+        {
+          "text": "ioli-vani no naharo la na"
+        },
+        {
+          "text": "naharo rabiro ga"
+        },
+        {
+          "text": "ruase-vami, wagachiuro la"
+        },
+        {
+          "text": "nfukaro mu rukutsuse"
+        }
+      ],
+      "page": 19,
+      "crop": [
+        330,
+        555,
+        1120,
+        1180
+      ]
+    },
+    {
+      "file": "1000025484.jpg.gray",
+      "width": 785,
+      "height": 630,
+      "rows": [
+        {
+          "text": "nbuburo te shishuaro no"
+        },
+        {
+          "text": "tomoro la runaase nbuburo"
+        },
+        {
+          "text": "ga ruase."
+        },
+        {
+          "text": "nfukaro ga naharo no"
+        },
+        {
+          "text": "tsubeli no nbuburo la"
+        },
+        {
+          "text": "bukohase-vapa-vami,"
+        },
+        {
+          "text": "gonosoro la isejuaro ga"
+        },
+        {
+          "text": "rukooase te shishuaro ga"
+        },
+        {
+          "text": "rukidease tokoaro ga"
+        },
+        {
+          "text": "ruase."
+        }
+      ],
+      "page": 19,
+      "crop": [
+        315,
+        550,
+        1100,
+        1180
+      ]
+    }
+  ],
+  "screenshot_samples": [
+    {
+      "file": "frame.gray",
+      "width": 227,
+      "height": 172,
+      "rows": [
+        {
+          "text": "naharo na tsubukushoro ga"
+        },
+        {
+          "text": "shishuaro mu rukutsuse"
+        },
+        {
+          "text": "fatameno nkakiiro core."
+        },
+        {
+          "text": "naharo la na mazamasaali"
+        },
+        {
+          "text": "adna chitakaro ya roiro ga"
+        },
+        {
+          "text": "ruase."
+        },
+        {
+          "text": "ioli-vani no naharo la na"
+        },
+        {
+          "text": "naharo rabiro ga"
+        },
+        {
+          "text": "ruase-vami, wagachiuro la"
+        },
+        {
+          "text": "nfukaro mu rukutsuse"
+        }
+      ],
+      "page": 19,
+      "crop": [
+        210,
+        650,
+        437,
+        822
+      ],
+      "source": "1000025485.png"
+    }
+  ]
+}
