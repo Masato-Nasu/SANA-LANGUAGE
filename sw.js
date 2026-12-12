@@ -1,72 +1,76 @@
-const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r24-security1";
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./lens/",
-  "./lens/index.html",
-  "./lens/lens.webmanifest",
-  "./sana-numerals.js",
-  "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
-];
+const CACHE_NAME = "sana-language-v1.4.0-alpha.10-lens-r24-security1-public-shell";
+const scope = new URL(self.registration.scope);
+const root = new URL("./", scope).href;
+const lens = new URL("lens/", scope).href;
+const publicFiles = [
+  "lens/lens.webmanifest", "sana-numerals.js", "manifest.webmanifest",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png", "icons/favicon-32.png"
+].map(path => new URL(path, scope).href);
+const allowed = new Set(publicFiles);
+const shells = new Map([
+  [scope.pathname, root],
+  [new URL("index.html", scope).pathname, root],
+  [new URL("lens", scope).pathname, lens],
+  [new URL("lens/", scope).pathname, lens],
+  [new URL("lens/index.html", scope).pathname, lens]
+]);
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    for (const url of [root, lens, ...publicFiles]) {
+      const response = await fetch(new Request(url, {
+        cache: "reload", redirect: "error", credentials: "omit",
+        referrerPolicy: "no-referrer"
+      }));
+      if (!response.ok || response.redirected || (response.url && response.url !== url))
+        throw Error("Public app resource unavailable");
+      const html = (response.headers.get("content-type") || "").includes("text/html");
+      if (html !== (url === root || url === lens))
+        throw Error("Unexpected app resource type");
+      await cache.put(url, response);
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith("sana-language-") && key !== CACHE_NAME).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    for (const key of await caches.keys())
+      if (key.startsWith("sana-language-") && key !== CACHE_NAME)
+        await caches.delete(key);
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("message", event => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request, { cache: "no-store" })
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(async () => { const cached = await caches.match(event.request, {ignoreSearch:true}); if (cached) return cached; const relative = url.pathname.replace(new URL(self.registration.scope).pathname, ""); if (relative === "" || relative === "index.html") return (await caches.match("./index.html")) || Response.error(); if (relative === "lens" || relative === "lens/" || relative === "lens/index.html") return (await caches.match("./lens/index.html")) || Response.error(); return Response.error(); })
-    );
+  const request = event.request;
+  if (request.method !== "GET" || request.headers.has("Authorization")) return;
+  const url = new URL(request.url);
+  if (url.origin !== scope.origin) return;
+  if (request.mode === "navigate") {
+    const shell = shells.get(url.pathname);
+    if (!shell) return;
+    event.respondWith((async () => {
+      try {
+        return await fetch(request, { cache: "no-store" });
+      } catch {
+        if (url.pathname === new URL("lens", scope).pathname)
+          return Response.redirect(lens + url.search, 302);
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(shell)) || Response.error();
+      }
+    })());
     return;
   }
-
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  if (!allowed.has(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    return (await cache.match(url.href)) || fetch(request);
+  })());
 });
