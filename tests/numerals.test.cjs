@@ -114,27 +114,27 @@ test('existing translation round trips, literal isolation and all ten 6SEG glyph
     [7, 12, 45, 53, 31, 51, 60, 13, 63, 15]);
 });
 
-test('PWA precaches the installed module and uses one build revision', async () => {
+test('PWA precaches the numerals module and uses the same launch revision as the manifest', async () => {
   const handlers = {};
-  const cached = new Set();
-  const appDirectory = path.join(__dirname, '..');
-  const response = { offline: true };
+  const cached = new Map();
+  const origin = 'https://sana.example';
+  const scope = origin + '/';
+  let online = true;
+  const cache = { put: async (url, value) => cached.set(url, value),
+                  match: async url => cached.get(url) };
   const worker = {
-    URL,
-    fetch: async () => { throw new Error('offline'); },
-    caches: {
-      open: async () => ({
-        addAll: async urls => {
-          for (const url of urls) {
-            readFileSync(path.join(appDirectory, url === './' ? 'index.html' : url));
-            cached.add(url);
-          }
-        }
-      }),
-      match: async url => cached.has(typeof url === 'string' ? url : './' + new URL(url.url).pathname.slice(1)) ? response : undefined
+    URL, Request, Response,
+    fetch: async request => {
+      if (!online) throw Error('offline');
+      const route = new URL(request.url).pathname;
+      const file = route.endsWith('/') ? route + 'index.html' : route;
+      return new Response(read(file.slice(1)), {
+        headers: { 'Content-Type': file.endsWith('index.html') ? 'text/html' : 'text/plain' }
+      });
     },
+    caches: { open: async () => cache },
     self: {
-      location: { origin: 'http://localhost' },
+      registration: { scope },
       skipWaiting() {},
       addEventListener(name, handler) { handlers[name] = handler; }
     }
@@ -143,14 +143,17 @@ test('PWA precaches the installed module and uses one build revision', async () 
   let result;
   handlers.install({ waitUntil(promise) { result = promise; } });
   await result;
-  assert.ok(cached.has('./sana-numerals.js'));
+  assert.ok(cached.has(scope + 'sana-numerals.js'));
+  online = false;
   const respondWith = promise => { result = promise; };
-  handlers.fetch({ request: { url: 'http://localhost/', mode: 'navigate', method: 'GET' }, respondWith });
-  assert.equal(await result, response);
-  handlers.fetch({ request: { url: 'http://localhost/sana-numerals.js', method: 'GET' }, respondWith });
-  assert.equal(await result, response);
-  const version = read('sw.js').match(/sana-language-v(1[^"]+)/)[1];
-  assert.ok(read('index.html').includes(`sw.js?v=${version}`));
-  assert.ok(read('index.html').includes('src="./sana-numerals.js"'));
-  assert.ok(JSON.parse(read('manifest.webmanifest')).start_url.endsWith(version));
+  const fetchRoute = (path, mode) => {
+    handlers.fetch({ request: { url: scope + path, mode, headers: new Headers(), method: 'GET' }, respondWith });
+    return result;
+  };
+  assert.equal(await (await fetchRoute('', 'navigate')).text(), read('index.html'));
+  assert.equal(await (await fetchRoute('sana-numerals.js', 'cors')).text(), read('sana-numerals.js'));
+  const html = read('index.html');
+  const version = html.match(/sw\.js\?v=([^"]+)/)[1];
+  assert.ok(html.includes('src="./sana-numerals.js"'));
+  assert.equal(new URL(JSON.parse(read('manifest.webmanifest')).start_url, scope).searchParams.get('build'), version);
 });
