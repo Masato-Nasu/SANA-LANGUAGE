@@ -42,8 +42,8 @@ test('hidden document does not retain a late camera stream',async()=>{
 test('OpenAI BYOK request rejects redirects and omits cache and ambient credentials',()=>{
  const api=html.split('\n').find(s=>s.includes('fetch("https://api.openai.com/v1/chat/completions"'));
  assert.ok(api);assert.match(api,/method:"POST",redirect:"error",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"/);
- assert.match(html,/sw\.js\?v=lens-r30-lab15-1/);
- assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/lens-r30-lab15-1/);
+ assert.match(html,/sw\.js\?v=lens-r30-lab38-1/);
+ assert.match(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),/lens-r30-lab38-1/);
 });
 
 test('LAB14 camera toggle releases an active stream',async()=>{

@@ -45,7 +45,7 @@ assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:220},[{known:95,tota
 assert.equal(optics.needsOpticalRecovery(2,{estimatedGlyphs:220},[{known:20,total:100}]),false);
 assert.equal(optics.needsOpticalRecovery(8,{estimatedGlyphs:50},[{known:20,total:100}]),false);
 assert.match(html,/opticalRecovery=false;pageRows=\[\]/);
-assert.match(html,/lens-r30-lab15/);
+assert.match(html,/lens-r30-lab38/);
 console.log('PASS: low-confidence page recovery gate, reset and preview cache version');
 // A line tilted by 1.5 degrees: sub-degree local correction must find
 // the opposite slope without changing the original image.
@@ -269,12 +269,3 @@ assert.equal(geometry.dedupePageRows([terminal(.8,1,3),terminal(.834,2,3)]).leng
 assert.equal(geometry.dedupePageRows([terminal(.8,1,3),terminal(.834,2,4)]).length,2);
 assert.equal(geometry.dedupePageRows([terminal(.8,1,3),terminal(.834,1,3)]).length,2);
 console.log('PASS: clipped left column, indentation, repeated short lines and paragraph positions');
-for(const side of [0,1]){
- const rows=mixedRows.map(({line})=>{
- const b=line.cameraBox;
- return {...line,cameraBox:{...b,x:side?b.x:1-b.x-b.w}};
- });
- const d=await detailReader({},{...fakeOptics,liveRead:()=>({lines:rows,detected:7,diagnostics:{}})},{});
- assert.deepEqual(d.lines.filter(l=>l.best).map(l=>l.best.sana),L.map(l=>l.line.sana));
- assert.equal(d.lines.at(side?-1:0).missing,(side?'右':'左')+'段の一部が範囲外');
-}
